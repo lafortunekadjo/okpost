@@ -143,6 +143,7 @@ public class ComptesSociauxService {
         compte.setCompteExterneId(ig.id());
         compte.setNom(ig.nom());
         compte.setJetonChiffre(chiffreur.chiffrer(jetonPage));
+        compte.setErreur(null); // reconnecté : l'alerte « à reconnecter » doit disparaître, comme pour Facebook
         if (!dejaActif && pageUnique) compte.setActif(true);
         comptes.save(compte);
     }

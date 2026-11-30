@@ -41,4 +41,5 @@ public class RefreshToken {
     public UUID getUserId() { return userId; }
     public String getJetonHash() { return jetonHash; }
     public Instant getExpireLe() { return expireLe; }
+    public void setExpireLe(Instant expireLe) { this.expireLe = expireLe; }
 }

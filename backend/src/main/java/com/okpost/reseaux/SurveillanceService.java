@@ -94,7 +94,8 @@ public class SurveillanceService {
             if (c == null) continue;
             alertes.add(new Alerte("JETON", "ERREUR", null, c.getId(), c.getNom(), compte.getReseau(), LocalDate.now(),
                     "Le compte " + PublicationAutoService.libelle(compte.getReseau()) + " « " + compte.getNom()
-                            + " » doit être reconnecté : ouvre la fiche du client, rubrique « Réseaux connectés », puis « Relier »."));
+                            + " » doit être reconnecté : ouvre la fiche du client, rubrique « Réseaux connectés », puis « Relier ». "
+                            + "Raison : " + resume(compte.getErreur())));
         }
 
         alertes.sort(Comparator.comparing((Alerte a) -> "ERREUR".equals(a.niveau()) ? 0 : 1).thenComparing(Alerte::date));

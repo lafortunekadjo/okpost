@@ -21,7 +21,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       return auth.rafraichir().pipe(
         switchMap(ok => {
           if (!ok) {
-            router.navigateByUrl('/connexion');
+            if (!auth.session()) router.navigateByUrl('/connexion');
             return throwError(() => err);
           }
           return next(avecJeton(auth.session()?.jetonAcces));

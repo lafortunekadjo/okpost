@@ -19,6 +19,7 @@ public class AuthService {
 
     private static final int TENTATIVES_MAX = 5;
     private static final Duration DUREE_BLOCAGE = Duration.ofMinutes(15);
+    private static final Duration DELAI_GRACE = Duration.ofSeconds(60);
 
     private final UtilisateurRepository utilisateurs;
     private final WorkspaceRepository workspaces;
@@ -98,9 +99,17 @@ public class AuthService {
     public Jetons rafraichir(String jetonRafraichissement) {
         RefreshToken ancien = rafraichissements.findByJetonHash(JwtService.sha256(jetonRafraichissement))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Session expirée"));
-        rafraichissements.delete(ancien);
-        if (ancien.getExpireLe().isBefore(Instant.now())) {
+        Instant maintenant = Instant.now();
+        if (ancien.getExpireLe().isBefore(maintenant)) {
+            rafraichissements.delete(ancien);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Session expirée");
+        }
+        // Délai de grâce : plusieurs onglets ou une requête rejouée peuvent présenter le même jeton
+        // en même temps ; le supprimer aussitôt déconnecterait le second.
+        Instant limite = maintenant.plus(DELAI_GRACE);
+        if (ancien.getExpireLe().isAfter(limite)) {
+            ancien.setExpireLe(limite);
+            rafraichissements.save(ancien);
         }
         Utilisateur u = utilisateurs.findById(ancien.getUserId())
                 .filter(Utilisateur::isActif)

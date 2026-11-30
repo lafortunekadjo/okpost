@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, shareReplay, switchMap, tap } from 'rxjs';
@@ -74,7 +74,11 @@ export class AuthService {
         tap(s => this.session.set(s)),
         switchMap(() => this.rejouerContexte()),
         map(() => true),
-        catchError(() => { this.session.set(null); return of(false); }),
+        // Seule une réponse « non autorisé » met fin à la session : une panne réseau ou un redémarrage du serveur ne doit pas déconnecter.
+        catchError((err: HttpErrorResponse) => {
+          if (err.status === 401 || err.status === 403) this.session.set(null);
+          return of(false);
+        }),
         finalize(() => (this.rafraichissementEnCours = null)),
         shareReplay(1),
       );

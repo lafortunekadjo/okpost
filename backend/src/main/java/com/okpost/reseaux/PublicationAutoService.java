@@ -356,6 +356,14 @@ public class PublicationAutoService {
         Client c = clientDe(p);
         if (c == null) return;
         comptes.findFirstByClientIdAndReseauAndActifTrue(c.getId(), p.getReseau()).ifPresent(compte -> {
+            // Le message d'erreur peut évoquer une « permission » ou un « token » sans que l'accès soit perdu
+            // (vidéo refusée, droit manquant sur une action) : on ne signale le compte que si le jeton ne marche vraiment plus.
+            try {
+                meta.verifierJeton(compte.getCompteExterneId(), chiffreur.dechiffrer(compte.getJetonChiffre()));
+                return;
+            } catch (MetaApi.MetaException e) {
+                if (ErreursMeta.classer(e.getMessage()) != ErreursMeta.Nature.ACCES) return;
+            }
             compte.setErreur("L'accès de " + libelle(p.getReseau()) + " a été refusé lors d'une publication : reconnecte le compte.");
             comptes.save(compte);
         });
