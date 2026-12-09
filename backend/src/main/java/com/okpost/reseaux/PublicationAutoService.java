@@ -58,12 +58,15 @@ public class PublicationAutoService {
     private final OkpostProperties props;
 
     private final com.okpost.admin.JournalService journal;
+    private final com.okpost.notification.NotificationService notifications;
 
     public PublicationAutoService(PublicationRepository publications, CalendrierRepository calendriers,
                                   ClientRepository clients, CompteSocialRepository comptes, VisuelGenereRepository visuels,
                                   StockageFichiers stockage, MetaApi meta, Chiffreur chiffreur, TransactionTemplate tx,
                                   MailService mail, UtilisateurRepository utilisateurs, OkpostProperties props,
-                                  com.okpost.admin.JournalService journal) {
+                                  com.okpost.admin.JournalService journal,
+                                  com.okpost.notification.NotificationService notifications) {
+        this.notifications = notifications;
         this.journal = journal;
         this.publications = publications;
         this.calendriers = calendriers;
@@ -371,7 +374,10 @@ public class PublicationAutoService {
 
     private void prevenirCm(Publication p, String message, ErreursMeta.Nature nature) {
         Client c = clientDe(p);
-        if (c == null || c.getCmId() == null) return;
+        if (c == null) return;
+        notifications.creer(c, "PUBLICATION_ECHEC", "Publication non publiée pour " + c.getNom(),
+                libelle(p.getReseau()) + " du " + p.getDatePrevue() + " : " + SurveillanceService.resume(message), "/publications/" + p.getId());
+        if (c.getCmId() == null) return;
         String conseil = nature == ErreursMeta.Nature.ACCES
                 ? "\n\nLe compte doit probablement être reconnecté : fiche du client, rubrique « Réseaux connectés », puis « Relier »."
                 : nature == ErreursMeta.Nature.DEFINITIVE ? "\n\nLe média ou le texte est refusé : modifie la publication, puis reprogramme-la." : "";

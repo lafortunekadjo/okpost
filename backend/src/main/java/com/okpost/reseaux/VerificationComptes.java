@@ -30,9 +30,12 @@ public class VerificationComptes {
     private final Chiffreur chiffreur;
     private final MailService mail;
     private final OkpostProperties props;
+    private final com.okpost.notification.NotificationService notifications;
 
     public VerificationComptes(CompteSocialRepository comptes, ClientRepository clients, UtilisateurRepository utilisateurs,
-                               MetaApi meta, Chiffreur chiffreur, MailService mail, OkpostProperties props) {
+                               MetaApi meta, Chiffreur chiffreur, MailService mail, OkpostProperties props,
+                               com.okpost.notification.NotificationService notifications) {
+        this.notifications = notifications;
         this.comptes = comptes;
         this.clients = clients;
         this.utilisateurs = utilisateurs;
@@ -46,7 +49,14 @@ public class VerificationComptes {
     public void verifierTous() {
         List<UUID> ids = comptes.findAll().stream().map(CompteSocial::getId).toList();
         log.info("Vérification des jetons : {} compte(s)", ids.size());
-        ids.forEach(this::verifier);
+        // Un compte qui plante (réseau coupé, réponse inattendue) ne doit pas empêcher la vérification des suivants
+        for (UUID id : ids) {
+            try {
+                verifier(id);
+            } catch (RuntimeException e) {
+                log.warn("Vérification du compte {} impossible : {}", id, e.toString());
+            }
+        }
     }
 
     public void verifier(UUID compteId) {
@@ -75,7 +85,11 @@ public class VerificationComptes {
 
     private void prevenirCm(CompteSocial c, String libelle) {
         Client client = clients.findById(c.getClientId()).orElse(null);
-        if (client == null || client.getCmId() == null) return;
+        if (client == null) return;
+        notifications.creer(client, "COMPTE_A_RECONNECTER", "Compte " + libelle + " à reconnecter pour " + client.getNom(),
+                "OkPost n'a plus accès à « " + c.getNom() + " ». Les publications prévues dessus ne partiront pas tant qu'il n'est pas reconnecté.",
+                "/clients/" + client.getId());
+        if (client.getCmId() == null) return;
         utilisateurs.findById(client.getCmId()).ifPresent(cm -> mail.envoyer(cm.getEmail(),
                 "Compte " + libelle + " à reconnecter pour " + client.getNom(),
                 "OkPost n'a plus accès au compte " + libelle + " « " + c.getNom() + " » de " + client.getNom()

@@ -52,13 +52,16 @@ public class ValidationService {
     private final com.okpost.reseaux.PublicationAutoService publicationAuto;
     private final CodesValidationService codes;
     private final com.okpost.admin.JournalService journal;
+    private final com.okpost.notification.NotificationService notifications;
 
     public ValidationService(com.okpost.calendrier.VisuelGenereRepository visuels,
                              @org.springframework.context.annotation.Lazy com.okpost.reseaux.PublicationAutoService publicationAuto, LienValidationRepository liens, RetourClientRepository retours,
                              PublicationRepository publications, CalendrierRepository calendriers,
                              CalendrierService calendrierService, ClientRepository clients,
                              ClientService clientService, UtilisateurRepository utilisateurs, MailService mail,
-                             OkpostProperties props, CodesValidationService codes, com.okpost.admin.JournalService journal) {
+                             OkpostProperties props, CodesValidationService codes, com.okpost.admin.JournalService journal,
+                             com.okpost.notification.NotificationService notifications) {
+        this.notifications = notifications;
         this.journal = journal;
         this.codes = codes;
         this.liens = liens;
@@ -374,12 +377,23 @@ public class ValidationService {
         Calendrier cal = calendriers.findById(l.getCalendrierId()).orElse(null);
         if (cal == null) return;
         Client client = clients.findById(cal.getClientId()).orElse(null);
-        if (client == null || client.getCmId() == null) return;
+        if (client == null) return;
+        String url = props.urlPublique() + "/calendriers/" + cal.getId();
+        Set<StatutPublication> restants = new HashSet<>();
+        publications.findByIdInAndCalendrierId(l.getPublications(), cal.getId())
+                .forEach(x -> restants.add(x.getId().equals(p.getId()) ? p.getStatut() : x.getStatut()));
+        // Enregistrée d'abord, pour tous les clients (archivés compris) et même sans e-mail ni CM désigné
+        if (d != RetourClient.Decision.OK) {
+            String quoi = d == RetourClient.Decision.A_MODIFIER ? "demande une modification" : "a modifié la légende";
+            notifications.creer(client, "RETOUR_CLIENT", client.getNom() + " " + quoi,
+                    p.getReseau() + " du " + p.getDatePrevue() + par + (commentaire == null || commentaire.isBlank() ? "" : " : " + commentaire),
+                    "/calendriers/" + cal.getId());
+        } else if (!restants.contains(StatutPublication.A_VALIDER)) {
+            notifications.creer(client, "VALIDATION_TERMINEE", client.getNom() + " a terminé la validation",
+                    "Avis donné sur toutes les publications envoyées" + par + ".", "/calendriers/" + cal.getId());
+        }
+        if (client.getCmId() == null) return;
         utilisateurs.findById(client.getCmId()).ifPresent(cm -> {
-            String url = props.urlPublique() + "/calendriers/" + cal.getId();
-            Set<StatutPublication> restants = new HashSet<>();
-            publications.findByIdInAndCalendrierId(l.getPublications(), cal.getId())
-                    .forEach(x -> restants.add(x.getId().equals(p.getId()) ? p.getStatut() : x.getStatut()));
             if (d != RetourClient.Decision.OK) {
                 String quoi = d == RetourClient.Decision.A_MODIFIER ? "demande une modification" : "a modifié la légende";
                 mail.envoyer(cm.getEmail(), client.getNom() + " " + quoi,

@@ -45,7 +45,12 @@ export interface Musique { id: string; nom: string; taille: number; }
 export interface Alerte {
   type: 'ECHEC' | 'SANS_HEURE' | 'EN_RETARD' | 'NON_PROGRAMMEE' | 'JETON' | string;
   niveau: 'ERREUR' | 'ATTENTION' | string;
-  publicationId?: string | null; clientId: string; clientNom: string; reseau: string; date: string; message: string;
+  publicationId?: string | null; clientId: string; clientNom: string; reseau: string; date: string; message: string; cle: string;
+}
+
+/** Notification du CM : retour d'un client, compte à reconnecter, publication échouée. */
+export interface Notification {
+  id: string; clientId?: string | null; type: string; titre: string; message?: string | null; lien?: string | null; lue: boolean; date: string;
 }
 
 /** Résultat de « mettre sur d'autres réseaux » : copies créées, réseaux ignorés (avec la raison), textes réécrits par l'IA. */

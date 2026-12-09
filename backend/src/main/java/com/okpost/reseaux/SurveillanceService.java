@@ -29,7 +29,7 @@ import java.util.UUID;
 public class SurveillanceService {
 
     public record Alerte(String type, String niveau, UUID publicationId, UUID clientId, String clientNom,
-                         String reseau, LocalDate date, String message) {}
+                         String reseau, LocalDate date, String message, String cle) {}
 
     private static final Duration RETARD_TOLERE = Duration.ofMinutes(15);
     private static final DateTimeFormatter HEURE = DateTimeFormatter.ofPattern("d/MM à HH:mm");
@@ -39,10 +39,12 @@ public class SurveillanceService {
     private final ClientRepository clients;
     private final PublicationAutoService auto;
     private final CompteSocialRepository comptes;
+    private final com.okpost.notification.NotificationService notifications;
 
     public SurveillanceService(PublicationRepository publications, CalendrierRepository calendriers,
                                ClientRepository clients, PublicationAutoService auto,
-                               CompteSocialRepository comptes) {
+                               CompteSocialRepository comptes, com.okpost.notification.NotificationService notifications) {
+        this.notifications = notifications;
         this.comptes = comptes;
         this.publications = publications;
         this.calendriers = calendriers;
@@ -58,7 +60,7 @@ public class SurveillanceService {
 
         for (Publication p : publications.findByWorkspaceIdAndStatut(workspaceId, StatutPublication.PROGRAMMEE)) {
             Client c = clientDe(p, clientParCalendrier);
-            if (c == null) continue;
+            if (c == null || c.isArchive()) continue;
             if (p.getTentatives() > 0) {
                 boolean definitif = p.getTentatives() >= PublicationAutoService.TENTATIVES_MAX;
                 alertes.add(alerte("ECHEC", definitif ? "ERREUR" : "ATTENTION", p, c,
@@ -80,7 +82,7 @@ public class SurveillanceService {
         for (Publication p : publications.findByWorkspaceIdAndStatut(workspaceId, StatutPublication.VALIDEE)) {
             if (p.getDatePrevue().isBefore(aujourdhui.minusDays(7)) || p.getDatePrevue().isAfter(aujourdhui.plusDays(3))) continue;
             Client c = clientDe(p, clientParCalendrier);
-            if (c == null || !c.isAutoPublication()) continue;
+            if (c == null || c.isArchive() || !c.isAutoPublication()) continue;
             String raison = auto.raisonNonProgrammable(c, p, true);
             if (raison != null) {
                 alertes.add(alerte("NON_PROGRAMMEE", "ATTENTION", p, c, "Validée mais non programmée : " + raison + "."));
@@ -92,12 +94,15 @@ public class SurveillanceService {
             if (compte.getErreur() == null) continue;
             Client c = clients.findById(compte.getClientId()).orElse(null);
             if (c == null) continue;
+            if (c.isArchive()) continue;
             alertes.add(new Alerte("JETON", "ERREUR", null, c.getId(), c.getNom(), compte.getReseau(), LocalDate.now(),
                     "Le compte " + PublicationAutoService.libelle(compte.getReseau()) + " « " + compte.getNom()
                             + " » doit être reconnecté : ouvre la fiche du client, rubrique « Réseaux connectés », puis « Relier ». "
-                            + "Raison : " + resume(compte.getErreur())));
+                            + "Raison : " + resume(compte.getErreur()), "JETON|" + compte.getId()));
         }
 
+        java.util.Set<String> masquees = notifications.alertesMasquees(workspaceId);
+        alertes.removeIf(a -> masquees.contains(a.cle()));
         alertes.sort(Comparator.comparing((Alerte a) -> "ERREUR".equals(a.niveau()) ? 0 : 1).thenComparing(Alerte::date));
         return alertes;
     }
@@ -108,7 +113,7 @@ public class SurveillanceService {
     }
 
     private static Alerte alerte(String type, String niveau, Publication p, Client c, String message) {
-        return new Alerte(type, niveau, p.getId(), c.getId(), c.getNom(), p.getReseau(), p.getDatePrevue(), message);
+        return new Alerte(type, niveau, p.getId(), c.getId(), c.getNom(), p.getReseau(), p.getDatePrevue(), message, type + "|" + p.getId());
     }
 
     static ZoneId zone(Client c) {

@@ -4,16 +4,17 @@ import { Component, input } from '@angular/core';
   selector: 'app-logo',
   template: `
     <span class="logo" [style.font-size.px]="taille()">
-      <svg viewBox="0 0 32 32" [attr.width]="taille() * 1.4" [attr.height]="taille() * 1.4" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#15803d" />
-        <path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+      <svg viewBox="0 0 32 32" [attr.width]="taille() * 1.5" [attr.height]="taille() * 1.5" aria-hidden="true">
+        <rect width="32" height="32" rx="10" fill="#17140f" />
+        <path d="M9.5 16.5l4.2 4.2L22.5 11.8" fill="none" stroke="#faf8f4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
-      <span><b>Ok</b>Post</span>
+      <span class="mot">Ok<i>Post</i></span>
     </span>
   `,
   styles: `
-    .logo { display: inline-flex; align-items: center; gap: 8px; color: var(--encre); font-weight: 500; letter-spacing: -.02em; }
-    b { color: var(--vert); font-weight: 800; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--encre); }
+    .mot { font-family: var(--serif); font-weight: 600; letter-spacing: -.02em; line-height: 1; }
+    i { font-style: italic; font-weight: 400; color: var(--vert); }
   `,
 })
 export class LogoComponent {

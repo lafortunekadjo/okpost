@@ -127,7 +127,26 @@ public class ComptesSociauxService {
             compte.setErreur(null);
             if (!dejaActif && pages.size() == 1) compte.setActif(true);
             comptes.save(compte);
-            meta.compteInstagram(p.id(), p.jeton()).ifPresent(ig -> enregistrerInstagram(c, ig, p.jeton(), pages.size() == 1));
+            java.util.Optional<MetaApi.CompteInstagram> ig = meta.compteInstagram(p.id(), p.jeton());
+            ig.ifPresent(i -> enregistrerInstagram(c, i, p.jeton(), pages.size() == 1));
+            renouvelerChezLesAutresClients(c, p, ig.orElse(null));
+        }
+    }
+
+    /**
+     * Une même Page peut être reliée à plusieurs clients de l'espace. Une nouvelle autorisation Facebook redéfinit les Pages
+     * accordées à l'application : les jetons plus anciens de ces Pages cessent alors de fonctionner. On les remplace ici
+     * par le jeton qui vient d'être obtenu, et l'alerte « à reconnecter » disparaît pour ces clients.
+     */
+    private void renouvelerChezLesAutresClients(Client c, MetaApi.Page page, MetaApi.CompteInstagram ig) {
+        for (CompteSocial x : comptes.findByWorkspaceId(c.getWorkspaceId())) {
+            if (x.getClientId().equals(c.getId())) continue;
+            boolean memePage = FACEBOOK.equals(x.getReseau()) && x.getCompteExterneId().equals(page.id());
+            boolean memeInstagram = ig != null && INSTAGRAM.equals(x.getReseau()) && x.getCompteExterneId().equals(ig.id());
+            if (!memePage && !memeInstagram) continue;
+            x.setJetonChiffre(chiffreur.chiffrer(page.jeton()));
+            x.setErreur(null);
+            comptes.save(x);
         }
     }
 

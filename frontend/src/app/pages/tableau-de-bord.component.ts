@@ -38,6 +38,7 @@ import { AlerteActionsComponent } from '../shared/alerte-actions.component';
           <h2>À surveiller <span class="pastille statut-A_MODIFIER">{{ alertes().length }}</span></h2>
           @for (a of alertes(); track (a.publicationId ?? a.clientId) + a.type + a.reseau) {
             <div class="alerte niveau-{{ a.niveau }}">
+              <button type="button" class="masquer" (click)="masquer(a)" [attr.aria-label]="'Masquer l’alerte de ' + a.clientNom" title="Masquer cette alerte">×</button>
               <a class="lien-alerte" [routerLink]="a.publicationId ? ['/publications', a.publicationId] : ['/clients', a.clientId]">
                 <strong>{{ a.clientNom }}</strong>
                 <span class="aide">{{ libelleReseau(a.reseau) }} · {{ a.date | date: 'd MMM' }}</span>
@@ -104,19 +105,22 @@ import { AlerteActionsComponent } from '../shared/alerte-actions.component';
     .infos-carte { margin: 8px 0 0; }
     .partages { margin-bottom: 16px; }
     .ligne-partage { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--gris-clair); flex-wrap: wrap; }
-    .surveillance { border-left: 4px solid #dc2626; margin-bottom: 16px; }
-    .alerte { padding: 10px 0; border-top: 1px solid var(--gris-clair); }
-    .alerte:first-of-type { border-top: 0; }
+    .surveillance { margin-bottom: 28px; background: #fffdf9; }
+    .surveillance h2 { display: flex; align-items: center; gap: 10px; }
+    .alerte { position: relative; padding: 14px 40px 14px 14px; margin-top: 8px; border: 1px solid var(--gris-clair); border-radius: 12px; background: #fff; }
     .lien-alerte { display: grid; gap: 2px; color: inherit; text-decoration: none; }
-    .lien-alerte:hover .texte { text-decoration: underline; }
-    .alerte.niveau-ATTENTION { border-left: 3px solid #d97706; padding-left: 8px; }
-    .alerte.niveau-ERREUR { border-left: 3px solid #dc2626; padding-left: 8px; }
-    .client { display: block; color: inherit; transition: transform .1s, box-shadow .15s; }
-    .client:hover { text-decoration: none; box-shadow: 0 4px 12px rgba(17,24,39,.1); }
-    .client h3 { margin: 0; }
-    .logo { width: 44px; height: 44px; border-radius: 10px; object-fit: contain; background: #f9fafb; }
-    .initiale { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; color: var(--vert-fonce); background: var(--vert-clair); }
-    .compteurs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+    .lien-alerte:hover { text-decoration: none; }
+    .lien-alerte:hover .texte { text-decoration: underline; text-underline-offset: 3px; }
+    .alerte.niveau-ATTENTION { box-shadow: inset 3px 0 0 var(--or); }
+    .alerte.niveau-ERREUR { box-shadow: inset 3px 0 0 var(--rouge); }
+    .masquer { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; min-height: 0; border: 0; border-radius: 50%; background: none; color: var(--gris); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+    .masquer:hover { background: var(--gris-clair); color: var(--encre); }
+    .client { display: block; color: inherit; padding: 20px; transition: transform .15s, box-shadow .2s, border-color .2s; }
+    .client:hover { text-decoration: none; transform: translateY(-2px); border-color: #d6cfc1; box-shadow: 0 14px 30px -16px rgba(23, 20, 15, .22); }
+    .client h3 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.15rem; letter-spacing: -.01em; }
+    .logo { width: 48px; height: 48px; border-radius: 14px; object-fit: contain; background: #f6f3ec; border: 1px solid var(--gris-clair); }
+    .initiale { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 500; font-size: 1.3rem; color: var(--vert-fonce); background: var(--vert-clair); border-color: transparent; }
+    .compteurs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gris-clair); }
   `,
 })
 export class TableauDeBordComponent {
@@ -137,6 +141,12 @@ export class TableauDeBordComponent {
   /** Un compte du même client et du même réseau est à reconnecter : réessayer serait inutile tant qu'il ne l'est pas. */
   compteAReconnecter(a: Alerte) {
     return a.type !== 'JETON' && this.alertes().some(x => x.type === 'JETON' && x.clientId === a.clientId && x.reseau === a.reseau);
+  }
+
+  masquer(a: Alerte) {
+    const avant = this.alertes();
+    this.alertes.update(l => l.filter(x => x.cle !== a.cle));
+    this.api.masquerAlerte(a.cle).subscribe({ error: () => this.alertes.set(avant) });
   }
 
   rechargerAlertes() {

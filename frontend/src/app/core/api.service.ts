@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import {
-  Abonnement, Alerte, Asset, FicheProposee, Musique, ResultatDuplication, Calendrier, CalendrierResume, Client, ClientResume, Consommation, EtatIa,
+  Abonnement, Alerte, Notification, Asset, FicheProposee, Musique, ResultatDuplication, Calendrier, CalendrierResume, Client, ClientResume, Consommation, EtatIa,
   AdminCompte, AdminFormule, AdminJournal, AdminTotaux, ClientPartage, Collaborateur, ProgressionLot, LienCommande, ResultatCatalogue, ResultatCatalogueWeb, CompteSocial, ContactValidation, LienValidation, Membre, PartageCalendrier, Portail, Publication, Visuel,
   PropositionEvenement, TempsFortSuggere, EvenementCatalogue, EvaluationCalendrier, LigneSynthese, NotesPublication,
   BilanPage, Recommandations,
@@ -76,6 +76,11 @@ export class ApiService {
     return this.http.post<ResultatDuplication>(`${this.base}/calendriers/${calendrierId}/dupliquer`, { ids, reseaux, adapter });
   }
   surveillance() { return this.http.get<Alerte[]>(`${this.base}/surveillance`); }
+  masquerAlerte(cle: string) { return this.http.post<void>(`${this.base}/surveillance/masquer`, { cle }); }
+  notifications() { return this.http.get<Notification[]>(`${this.base}/notifications`); }
+  notificationsLues() { return this.http.post<void>(`${this.base}/notifications/lues`, {}); }
+  supprimerNotification(id: string) { return this.http.delete<void>(`${this.base}/notifications/${id}`); }
+  supprimerNotifications() { return this.http.delete<void>(`${this.base}/notifications`); }
   musiques() { return this.http.get<Musique[]>(`${this.base}/musiques`); }
   ajouterMusique(fichier: File) {
     const f = new FormData();

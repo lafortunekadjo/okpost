@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -205,7 +206,7 @@ public class MetaApi {
         try {
             r = graph.post().uri("/" + pageId + "/feed").contentType(MediaType.APPLICATION_FORM_URLENCODED).body(f)
                     .retrieve().body(JsonNode.class);
-        } catch (RestClientResponseException e) {
+        } catch (RestClientException e) {
             throw new MetaException(message(e));
         }
         String id = r.path("id").asText();
@@ -255,7 +256,7 @@ public class MetaApi {
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .body(video)
                     .retrieve().toBodilessEntity();
-        } catch (RestClientResponseException e) {
+        } catch (RestClientException e) {
             throw new MetaException(message(e));
         }
         postParams("/" + pageId + "/video_reels", "upload_phase", "finish", "video_id", videoId,
@@ -497,7 +498,7 @@ public class MetaApi {
             if (suivant.isEmpty()) break;
             try {
                 r = graph.get().uri(java.net.URI.create(suivant)).retrieve().body(JsonNode.class);
-            } catch (RestClientResponseException e) {
+            } catch (RestClientException e) {
                 throw new MetaException(message(e));
             }
         }
@@ -572,7 +573,7 @@ public class MetaApi {
         try {
             return graph.post().uri(chemin).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(f)
                     .retrieve().body(JsonNode.class);
-        } catch (RestClientResponseException e) {
+        } catch (RestClientException e) {
             throw new MetaException(message(e));
         }
     }
@@ -582,7 +583,7 @@ public class MetaApi {
     private JsonNode get(String uri, Object... variables) {
         try {
             return graph.get().uri(uri, variables).retrieve().body(JsonNode.class);
-        } catch (RestClientResponseException e) {
+        } catch (RestClientException e) {
             throw new MetaException(message(e));
         }
     }
@@ -590,12 +591,16 @@ public class MetaApi {
     private JsonNode post(RestClient client, String uri, MultiValueMap<String, Object> formulaire) {
         try {
             return client.post().uri(uri).contentType(MediaType.MULTIPART_FORM_DATA).body(formulaire).retrieve().body(JsonNode.class);
-        } catch (RestClientResponseException e) {
+        } catch (RestClientException e) {
             throw new MetaException(message(e));
         }
     }
 
-    private static String message(RestClientResponseException e) {
+    private static String message(RestClientException erreur) {
+        if (!(erreur instanceof RestClientResponseException e)) {
+            // Réseau coupé ou délai dépassé : panne passagère. Le message d'origine contient l'URL, donc le jeton : on ne le reprend pas.
+            return "Facebook : I/O error (réseau indisponible ou délai dépassé)";
+        }
         String corps = e.getResponseBodyAsString();
         int i = corps.indexOf("\"message\":\"");
         if (i >= 0) {
