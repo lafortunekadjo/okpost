@@ -438,7 +438,7 @@ const DECISIONS: Partial<Record<string, string>> = { OK: 'Validée', A_MODIFIER:
     .ancres button { background: none; border: 1px solid var(--gris-clair); border-radius: 999px; padding: 2px 12px; cursor: pointer; font: inherit; font-size: .85rem; color: var(--encre); }
     .ancres button:hover { background: var(--vert-clair); }
     @media (max-width: 640px) { .actions { margin: 20px -16px -16px; padding: 12px 16px; } }
-    .images { background: #f6f3ec; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+    .images { background: #f1f4f2; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
     .case-habiller { display: flex; gap: 8px; align-items: center; font-weight: 500; margin-bottom: 12px; }
     .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
     .galerie figure { margin: 0; background: #fff; border: 1px solid var(--gris-clair); border-radius: 10px; overflow: hidden; }
@@ -448,7 +448,7 @@ const DECISIONS: Partial<Record<string, string>> = { OK: 'Validée', A_MODIFIER:
     h2 { margin-top: 20px; }
     .diapo { display: flex; gap: 14px; align-items: flex-start; }
     .carte-produit { border: 1px dashed var(--gris-clair); border-radius: 10px; padding: 12px 14px; margin: 8px 0 14px; }
-    .vignette { width: 110px; flex: none; aspect-ratio: 4/5; border-radius: 8px; background: #f0ece4; overflow: hidden;
+    .vignette { width: 110px; flex: none; aspect-ratio: 4/5; border-radius: 8px; background: #e3e9e6; overflow: hidden;
       display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 700; color: var(--gris); }
     .vignette img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .montage { background: #f4f8ff; border-radius: 10px; padding: 14px; margin: 16px 0; }

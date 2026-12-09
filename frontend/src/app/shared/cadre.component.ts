@@ -71,14 +71,14 @@ import { LogoComponent } from './logo.component';
     .marque:hover { text-decoration: none; }
     .nav-haut { display: none; gap: 2px; margin-left: 12px; }
     .nav-haut a { color: var(--gris); font-weight: 500; font-size: .88rem; padding: 7px 14px; border-radius: 999px; }
-    .nav-haut a:hover { color: var(--encre); text-decoration: none; background: #f0ece4; }
-    .nav-haut a.actif { color: var(--encre); background: #ece7dc; }
+    .nav-haut a:hover { color: var(--encre); text-decoration: none; background: #e3e9e6; }
+    .nav-haut a.actif { color: var(--encre); background: #d9e1dd; }
     .nom { display: none; color: var(--gris); font-size: .85rem; }
     .deconnexion { display: none; font: inherit; font-size: .82rem; color: var(--gris); background: none; border: 0; cursor: pointer; padding: 6px 4px; }
     .deconnexion:hover { color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
     .cloche { position: relative; display: none; color: var(--encre); width: 40px; height: 40px; place-items: center; border-radius: 50%; }
-    .cloche:hover { background: #f0ece4; }
-    .badge { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--vert); color: #fff; font-size: .65rem; font-weight: 600; display: grid; place-items: center; }
+    .cloche:hover { background: #e3e9e6; }
+    .badge { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--or); color: var(--encre); font-size: .65rem; font-weight: 600; display: grid; place-items: center; }
     .bandeau-collab { background: #f6ecd2; border-bottom: 1px solid #e6d6a3; padding: 10px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; font-size: .88rem; }
 
     .nav-bas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: space-around; background: rgba(255, 255, 255, .92); backdrop-filter: blur(14px); border-top: 1px solid var(--gris-clair); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
@@ -87,7 +87,7 @@ import { LogoComponent } from './logo.component';
     .nav-bas a.actif { color: var(--encre); }
     .nav-bas a.actif svg { stroke-width: 2; }
     .icone-badge { position: relative; display: inline-flex; }
-    .point { position: absolute; top: 0; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--vert); border: 2px solid #fff; box-sizing: content-box; }
+    .point { position: absolute; top: 0; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--or); border: 2px solid #fff; box-sizing: content-box; }
 
     @media (min-width: 768px) {
       .nav-haut, .nom, .deconnexion { display: flex; }

@@ -70,7 +70,7 @@ const PHOTOS_MAX = 30;
     .resultat { margin-top: 10px; }
     .liste { display: grid; gap: 6px; max-height: 420px; overflow: auto; }
     .produit { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border: 1px solid var(--gris-clair); border-radius: 8px; cursor: pointer; }
-    .produit img, .sans-image { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; flex: none; background: #f0ece4; display: inline-flex; align-items: center; justify-content: center; color: var(--gris); }
+    .produit img, .sans-image { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; flex: none; background: #e3e9e6; display: inline-flex; align-items: center; justify-content: center; color: var(--gris); }
     .infos { display: grid; gap: 2px; min-width: 0; }
     .case { display: flex; gap: 8px; align-items: center; }
   `,

@@ -148,7 +148,7 @@ type Mode = 'lecture' | 'texte' | 'commentaire';
     .publi { border-left: 4px solid var(--gris-clair); }
     .publi.ok { border-left-color: var(--vert); }
     .publi.modif { border-left-color: var(--orange); }
-    .visuel { background: #f6f3ec; border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: .9rem; }
+    .visuel { background: #f1f4f2; border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: .9rem; }
     .visuel p { margin: 4px 0 0; }
     .visuel ol { margin: 6px 0 0; padding-left: 20px; }
     .legende { margin-top: 12px; }

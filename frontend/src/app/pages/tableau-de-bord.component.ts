@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService, messageErreur } from '../core/api.service';
 import { Abonnement, Alerte, ClientPartage, ClientResume, LIBELLES_RESEAU } from '../core/models';
@@ -13,13 +13,18 @@ import { AlerteActionsComponent } from '../shared/alerte-actions.component';
   imports: [RouterLink, DatePipe, ClientsArchivesComponent, AlerteActionsComponent],
   template: `
     <div class="page">
-      <div class="entete-page">
-        <div>
+      <section class="accueil" aria-label="Résumé du mois">
+        <svg class="tampon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 4" /><path d="M19 33l9 9 17-19" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <div class="texte-accueil">
           <h1>Clients</h1>
-          <p class="sous-titre">Publications du mois en cours</p>
+          <p>
+            @if (clients() === null) { Publications du mois en cours }
+            @else if (totalAValider() > 0) { <strong>{{ totalAValider() }}</strong> publication{{ totalAValider() > 1 ? 's attendent' : ' attend' }} la validation de tes clients ce mois-ci. }
+            @else { Rien n'attend de validation ce mois-ci. }
+          </p>
         </div>
-        @if (!auth.estCollaborateur()) { <a class="bouton" routerLink="/clients/nouveau">+ Nouveau client</a> }
-      </div>
+        @if (!auth.estCollaborateur()) { <a class="bouton ajout" routerLink="/clients/nouveau">Nouveau client</a> }
+      </section>
 
       @if (abonnement(); as a) {
         @if (a.statut === 'ESSAI') {
@@ -102,10 +107,20 @@ import { AlerteActionsComponent } from '../shared/alerte-actions.component';
     </div>
   `,
   styles: `
+    .accueil { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--vert); color: #fff; border-radius: 24px; padding: 26px 26px; margin-bottom: 24px; position: relative; overflow: hidden; }
+    .accueil::after { content: ''; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(242, 182, 50, .22), transparent 68%); pointer-events: none; }
+    .tampon { flex: none; width: 52px; height: 52px; color: var(--or); transform: rotate(-8deg); }
+    .texte-accueil { flex: 1; min-width: 200px; position: relative; z-index: 1; }
+    .accueil h1 { color: #fff; font-size: 2rem; margin: 0 0 4px; }
+    .accueil p { margin: 0; color: rgba(255, 255, 255, .78); max-width: 46ch; }
+    .accueil strong { color: var(--or); font-weight: 600; }
+    .accueil .ajout { background: var(--or); color: var(--encre); font-weight: 600; position: relative; z-index: 1; }
+    .accueil .ajout:hover { background: #fff; }
+    @media (max-width: 640px) { .accueil { padding: 22px 20px; border-radius: 20px; } .accueil .ajout { width: 100%; } .accueil h1 { font-size: 1.7rem; } }
     .infos-carte { margin: 8px 0 0; }
     .partages { margin-bottom: 16px; }
     .ligne-partage { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--gris-clair); flex-wrap: wrap; }
-    .surveillance { margin-bottom: 28px; background: #fffdf9; }
+    .surveillance { margin-bottom: 28px; background: #ffffff; }
     .surveillance h2 { display: flex; align-items: center; gap: 10px; }
     .alerte { position: relative; padding: 14px 40px 14px 14px; margin-top: 8px; border: 1px solid var(--gris-clair); border-radius: 12px; background: #fff; }
     .lien-alerte { display: grid; gap: 2px; color: inherit; text-decoration: none; }
@@ -116,9 +131,9 @@ import { AlerteActionsComponent } from '../shared/alerte-actions.component';
     .masquer { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; min-height: 0; border: 0; border-radius: 50%; background: none; color: var(--gris); font-size: 1.3rem; line-height: 1; cursor: pointer; }
     .masquer:hover { background: var(--gris-clair); color: var(--encre); }
     .client { display: block; color: inherit; padding: 20px; transition: transform .15s, box-shadow .2s, border-color .2s; }
-    .client:hover { text-decoration: none; transform: translateY(-2px); border-color: #d6cfc1; box-shadow: 0 14px 30px -16px rgba(23, 20, 15, .22); }
+    .client:hover { text-decoration: none; transform: translateY(-2px); border-color: #b9c5c0; box-shadow: 0 14px 30px -16px rgba(23, 20, 15, .22); }
     .client h3 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.15rem; letter-spacing: -.01em; }
-    .logo { width: 48px; height: 48px; border-radius: 14px; object-fit: contain; background: #f6f3ec; border: 1px solid var(--gris-clair); }
+    .logo { width: 48px; height: 48px; border-radius: 14px; object-fit: contain; background: #f1f4f2; border: 1px solid var(--gris-clair); }
     .initiale { display: inline-flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 500; font-size: 1.3rem; color: var(--vert-fonce); background: var(--vert-clair); border-color: transparent; }
     .compteurs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gris-clair); }
   `,
@@ -142,6 +157,8 @@ export class TableauDeBordComponent {
   compteAReconnecter(a: Alerte) {
     return a.type !== 'JETON' && this.alertes().some(x => x.type === 'JETON' && x.clientId === a.clientId && x.reseau === a.reseau);
   }
+
+  totalAValider = computed(() => (this.clients() ?? []).reduce((n, c) => n + c.aValider, 0));
 
   masquer(a: Alerte) {
     const avant = this.alertes();

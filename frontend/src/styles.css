@@ -4,13 +4,13 @@
   pour que toutes les pages héritent du nouveau style.
 */
 :root {
-  --vert: #1f4a38;
-  --vert-fonce: #143428;
-  --vert-clair: #e7efe9;
-  --encre: #17140f;
-  --gris: #6c675e;
-  --gris-clair: #e8e3da;
-  --fond: #faf8f4;
+  --vert: #0e2a22;
+  --vert-fonce: #071a15;
+  --vert-clair: #dcebe4;
+  --encre: #0c1613;
+  --gris: #5b6b65;
+  --gris-clair: #d5ddd9;
+  --fond: #ebefed;
   --carte: #ffffff;
   --orange: #a04a14;
   --orange-clair: #f8ebdc;
@@ -18,12 +18,13 @@
   --bleu-clair: #e6ecf3;
   --rouge: #a3281f;
   --rouge-clair: #f8e6e3;
-  --or: #a8884f;
+  --or: #f2b632;
+  --or-fonce: #7a5a0c;
   --rayon: 16px;
   --rayon-petit: 10px;
-  --ombre: 0 1px 0 rgba(23, 20, 15, .03), 0 8px 24px -12px rgba(23, 20, 15, .10);
-  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ombre: 0 1px 0 rgba(12, 22, 19, .03), 0 8px 24px -12px rgba(12, 22, 19, .10);
+  --serif: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --barre-bas: 64px;
   color-scheme: light;
 }
@@ -46,7 +47,7 @@ body {
 a { color: var(--vert); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.015em; }
+h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.025em; }
 h1 { font-size: 1.85rem; line-height: 1.15; margin: 0 0 6px; }
 h2 { font-size: 1.3rem; line-height: 1.25; margin: 0 0 14px; }
 h3 { font-size: 1rem; font-weight: 600; margin: 0 0 8px; }
@@ -75,7 +76,7 @@ input[type=datetime-local], input[type=time], select, textarea {
   font: inherit;
   color: inherit;
   padding: 11px 14px;
-  border: 1px solid #d9d3c8;
+  border: 1px solid #c9d2ce;
   border-radius: var(--rayon-petit);
   background: #fff;
   transition: border-color .15s, box-shadow .15s;
@@ -83,9 +84,9 @@ input[type=datetime-local], input[type=time], select, textarea {
 textarea { resize: vertical; min-height: 88px; }
 a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
 input[type=checkbox], input[type=radio] { accent-color: var(--vert); }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--vert); box-shadow: 0 0 0 4px rgba(31, 74, 56, .12); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--vert); box-shadow: 0 0 0 4px rgba(14, 42, 34, .14); }
 input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
-::placeholder { color: #a39d92; }
+::placeholder { color: #8a9893; }
 
 .bouton {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -94,11 +95,11 @@ input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
   background: var(--encre); color: #fff; cursor: pointer; white-space: nowrap;
   transition: background .15s, opacity .15s, transform .1s;
 }
-.bouton:hover { background: var(--vert); text-decoration: none; }
+.bouton:hover { background: #1b4a3c; text-decoration: none; }
 .bouton:active { transform: scale(.98); }
 .bouton:disabled { opacity: .45; cursor: not-allowed; }
-.bouton.secondaire { background: transparent; color: var(--encre); border-color: #d2ccc0; }
-.bouton.secondaire:hover { background: #f1ede5; border-color: #bfb8a9; }
+.bouton.secondaire { background: transparent; color: var(--encre); border-color: #c2ccc7; }
+.bouton.secondaire:hover { background: #eaf0ed; border-color: #a9b5b0; }
 .bouton.danger { background: transparent; color: var(--rouge); border-color: #e7c3bf; }
 .bouton.danger:hover { background: var(--rouge-clair); }
 .bouton.petit { padding: 7px 14px; font-size: .8rem; }
@@ -109,8 +110,8 @@ input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
 .succes { background: var(--vert-clair); color: var(--vert-fonce); border-color: #cfe0d5; }
 .info { background: var(--bleu-clair); color: var(--bleu); border-color: #d3dde9; }
 
-.pastille { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 500; letter-spacing: .02em; background: #f0ece4; color: #4a463e; white-space: nowrap; }
-.statut-IDEE, .statut-BROUILLON { background: #f0ece4; color: #4a463e; }
+.pastille { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 500; letter-spacing: .02em; background: #e3e9e6; color: #33433d; white-space: nowrap; }
+.statut-IDEE, .statut-BROUILLON { background: #e3e9e6; color: #33433d; }
 .statut-A_VALIDER { background: var(--bleu-clair); color: var(--bleu); }
 .statut-VALIDEE { background: var(--vert-clair); color: var(--vert-fonce); }
 .statut-A_MODIFIER { background: var(--orange-clair); color: var(--orange); }
@@ -133,7 +134,7 @@ input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
 .barre > div { height: 100%; background: var(--vert); transition: width .4s; }
 
 .puces { display: flex; flex-wrap: wrap; gap: 6px; }
-.puce { display: inline-flex; align-items: center; gap: 4px; background: #f0ece4; border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
+.puce { display: inline-flex; align-items: center; gap: 4px; background: #e3e9e6; border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
 .puce button { border: none; background: none; cursor: pointer; color: var(--gris); padding: 0; font-size: 1rem; line-height: 1; }
 
 .pre { white-space: pre-wrap; }

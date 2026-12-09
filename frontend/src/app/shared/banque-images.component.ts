@@ -99,7 +99,7 @@ const POIDS_MAX = 5 * 1024 * 1024;
     .filtre { max-width: 220px; margin-left: auto; }
     .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
     figure { margin: 0; border: 1px solid var(--gris-clair); border-radius: 12px; padding: 10px; }
-    figure img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #f0ece4; }
+    figure img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #e3e9e6; }
     figure textarea, figure input[type=text] { width: 100%; font-size: .8rem; margin-top: 6px; }
     .etat { font-size: .75rem; color: var(--gris); margin: 6px 0 0; }
     .etat.ok { color: var(--vert); }

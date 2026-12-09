@@ -57,7 +57,7 @@ const ICONES: Record<string, string> = {
   styles: `
     .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .notif { display: flex; gap: 14px; align-items: flex-start; background: var(--carte); border: 1px solid var(--gris-clair); border-radius: var(--rayon); padding: 16px; }
-    .notif.non-lue { border-color: var(--vert); box-shadow: inset 3px 0 0 var(--vert); }
+    .notif.non-lue { box-shadow: inset 4px 0 0 var(--or); }
     .icone { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--vert-clair); color: var(--vert-fonce); font-weight: 700; }
     .type-COMPTE_A_RECONNECTER, .type-PUBLICATION_ECHEC { background: var(--rouge-clair); color: var(--rouge); }
     .type-RETOUR_CLIENT { background: var(--orange-clair); color: var(--orange); }
