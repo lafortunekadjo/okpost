@@ -144,7 +144,7 @@ const CRITERES: { cle: Critere; nom: string; aide: string }[] = [
     .echelle button { border: none; background: #fff; width: 34px; height: 32px; cursor: pointer; font-weight: 600; color: var(--gris);
       border-left: 1px solid var(--gris-clair); }
     .echelle button:first-child { border-left: none; }
-    .echelle button:hover { background: var(--vert-clair, #e8f5e9); }
+    .echelle button:hover { background: var(--vert-clair, var(--vert-clair)); }
     .echelle button.choisi { background: var(--vert); color: #fff; }
     .commentaire { width: 100%; }
     .etat { display: block; margin-top: 4px; }
@@ -152,7 +152,7 @@ const CRITERES: { cle: Critere; nom: string; aide: string }[] = [
     table { width: 100%; border-collapse: collapse; font-size: .85rem; }
     th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--gris-clair); white-space: nowrap; }
     th { color: var(--gris); font-weight: 600; }
-    tr.actuel td { background: var(--vert-clair, #e8f5e9); }
+    tr.actuel td { background: var(--vert-clair, var(--vert-clair)); }
   `,
 })
 export class EvaluationComponent implements OnInit {

@@ -286,7 +286,7 @@ interface Jour { date: string; dansPeriode: boolean; publications: Publication[]
     </div>
   `,
   styles: `
-    .bascule { display: inline-flex; background: #e5e7eb; border-radius: 8px; padding: 3px; }
+    .bascule { display: inline-flex; background: var(--gris-clair); border-radius: 8px; padding: 3px; }
     .bascule button { font: inherit; font-size: .85rem; font-weight: 600; border: none; background: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; color: var(--gris); }
     .bascule button.actif { background: #fff; color: var(--encre); box-shadow: var(--ombre); }
     .progression { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 16px; }
@@ -319,7 +319,7 @@ interface Jour { date: string; dansPeriode: boolean; publications: Publication[]
     .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
     .carte-galerie { display: grid; gap: 6px; align-content: start; color: inherit; text-decoration: none; border: 1px solid var(--gris-clair); border-radius: 10px; padding: 8px; background: #fff; }
     .carte-galerie:hover { box-shadow: 0 4px 12px rgba(17,24,39,.1); }
-    .carte-galerie img, .sans-visuel { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; background: #f3f4f6; }
+    .carte-galerie img, .sans-visuel { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; background: #f0ece4; }
     .sans-visuel { display: flex; align-items: center; justify-content: center; color: var(--gris); font-size: .85rem; }
     .idee-galerie { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .liste { margin-top: 12px; display: grid; gap: 10px; }

@@ -111,7 +111,7 @@ function iso(d: Date) {
     .bloc { display: block; margin-top: 2px; }
     .cat-IA { background: #fff4d6; color: #8a5a00; }
     .rouge { color: var(--rouge, #c0392b); }
-    .analyse { background: #f6faf7; border-radius: 10px; padding: 12px 14px; }
+    .analyse { background: var(--vert-clair); border-radius: 10px; padding: 12px 14px; }
     .analyse .case { flex: none; }
     .apercu { white-space: pre-wrap; font-family: inherit; font-size: .85rem; background: #fff; border: 1px solid var(--gris-clair);
       border-radius: 8px; padding: 10px; max-height: 280px; overflow: auto; }

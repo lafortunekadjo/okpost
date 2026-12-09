@@ -206,7 +206,7 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
     .chiffres .carte { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; }
     .chiffres strong { font-size: 1.4rem; }
     .chiffres span { color: var(--gris); font-size: .8rem; }
-    .chiffres .alerte { border-left: 4px solid var(--rouge, #dc2626); }
+    .chiffres .alerte { border-left: 4px solid var(--rouge, var(--rouge)); }
     .onglets { display: flex; gap: 4px; margin: 16px 0 10px; }
     .onglets button { border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font-weight: 600; color: var(--gris); cursor: pointer; }
     .onglets button.actif { background: var(--vert-clair); color: var(--vert-fonce); }
@@ -216,17 +216,17 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
     th { color: var(--gris); font-weight: 600; white-space: nowrap; }
     .nowrap { white-space: nowrap; }
     .detail { max-width: 320px; overflow-wrap: anywhere; }
-    tr.rouge td { background: #fef2f2; }
-    tr.edition td { background: #f0fdf4; }
+    tr.rouge td { background: var(--rouge-clair); }
+    tr.edition td { background: var(--vert-clair); }
     .filtres { gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .recherche { max-width: 260px; }
     .pagination { justify-content: center; gap: 12px; margin-top: 12px; }
     .usage { min-width: 250px; }
     .ligne-usage { display: grid; grid-template-columns: 78px 1fr 48px; gap: 8px; align-items: center; font-size: .8rem; margin-bottom: 3px; }
-    .jauge { height: 7px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+    .jauge { height: 7px; background: var(--gris-clair); border-radius: 4px; overflow: hidden; }
     .jauge div { height: 100%; background: #16a34a; }
     .jauge .orange { background: #d97706; }
-    .jauge .rouge-fort { background: #dc2626; }
+    .jauge .rouge-fort { background: var(--rouge); }
     .editeur { gap: 14px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 6px; }
     .editeur label { display: grid; gap: 4px; font-weight: 600; font-size: .8rem; }
     .raccourcis { display: flex; gap: 6px; flex-wrap: wrap; }

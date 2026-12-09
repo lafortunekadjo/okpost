@@ -99,11 +99,11 @@ const POIDS_MAX = 5 * 1024 * 1024;
     .filtre { max-width: 220px; margin-left: auto; }
     .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
     figure { margin: 0; border: 1px solid var(--gris-clair); border-radius: 12px; padding: 10px; }
-    figure img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #f3f4f6; }
+    figure img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #f0ece4; }
     figure textarea, figure input[type=text] { width: 100%; font-size: .8rem; margin-top: 6px; }
     .etat { font-size: .75rem; color: var(--gris); margin: 6px 0 0; }
-    .etat.ok { color: #15803d; }
-    .etat.ecart { color: #b45309; }
+    .etat.ok { color: var(--vert); }
+    .etat.ecart { color: var(--orange); }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   `],
 })

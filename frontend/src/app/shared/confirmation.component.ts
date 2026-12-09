@@ -28,7 +28,7 @@ import { ConfirmationService } from '../core/confirmation.service';
     p { margin: 0 0 18px; color: var(--gris); }
     .boutons { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
     .valider.danger { background: var(--rouge); border-color: var(--rouge); color: #fff; }
-    .valider.danger:hover { background: #991b1b; }
+    .valider.danger:hover { background: var(--rouge); }
   `],
 })
 export class ConfirmationComponent {

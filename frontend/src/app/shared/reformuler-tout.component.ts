@@ -62,7 +62,7 @@ const MAX_PAR_LOT = 30;
     .panneau { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--gris-clair); border-radius: 10px; }
     .resultats { display: grid; gap: 10px; margin-top: 12px; }
     .resultat { padding: 10px 12px; border-radius: 8px; background: var(--vert-clair); display: grid; gap: 6px; }
-    .resultat.echec { background: #fef2f2; }
+    .resultat.echec { background: var(--rouge-clair); }
     .resultat textarea { width: 100%; }
     .avant { margin: 4px 0 0; white-space: pre-line; color: var(--gris); font-size: .9rem; }
     .case { display: flex; gap: 8px; align-items: center; }

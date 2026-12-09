@@ -41,7 +41,7 @@ const TYPES_ACTIONNABLES = ['ECHEC', 'EN_RETARD', 'SANS_HEURE', 'NON_PROGRAMMEE'
   styles: `
     .actions { margin-top: 8px; display: grid; gap: 8px; }
     .boutons, .reprog { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .avertissement { color: #b45309; font-size: .85rem; }
+    .avertissement { color: var(--orange); font-size: .85rem; }
   `,
 })
 export class AlerteActionsComponent {

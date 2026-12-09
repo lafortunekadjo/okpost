@@ -287,7 +287,7 @@ const TYPES_FICHIERS = [
             <div class="champ"><label>Exemples de publications appréciées</label><textarea name="exemples" rows="4" [(ngModel)]="c.exemples"></textarea></div>
           }
           @case ('visuel') {
-            <div class="champ"><label>Couleurs de la marque <span class="aide">codes hex, ex. #2E7D32</span></label>
+            <div class="champ"><label>Couleurs de la marque <span class="aide">codes hex, ex. var(--vert)</span></label>
               <div class="puces" style="margin-bottom:6px">
                 @for (col of c.couleurs; track $index) {
                   <span class="puce"><span class="nuance" [style.background]="col"></span>{{ col }}
@@ -295,7 +295,7 @@ const TYPES_FICHIERS = [
                 }
               </div>
               <div class="ligne">
-                <input type="color" #choix value="#15803d" class="couleur" />
+                <input type="color" #choix value="var(--vert)" class="couleur" />
                 <button type="button" class="bouton secondaire petit" (click)="ajouterCouleur(choix.value)">Ajouter</button>
               </div>
             </div>
@@ -361,13 +361,13 @@ const TYPES_FICHIERS = [
   `,
   styles: `
     .offre { border: 1px solid var(--gris-clair); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
-    .offre.ouverte { padding: 10px 14px 14px; border-color: var(--vert, #15803d); }
+    .offre.ouverte { padding: 10px 14px 14px; border-color: var(--vert, var(--vert)); }
     .offre-entete { display: flex; gap: 8px; align-items: center; }
     .bascule { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: none; border: 0; padding: 6px 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
     .bascule:hover strong { text-decoration: underline; }
     .chevron { width: 1em; color: var(--gris); }
     .prix { color: var(--gris); font-size: .85rem; }
-    .sans-photo { color: #b45309; }
+    .sans-photo { color: var(--orange); }
     .offre-corps { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gris-clair); }
     .outils-offres { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 10px; }
     .recherche-offres { max-width: 220px; }
@@ -375,18 +375,18 @@ const TYPES_FICHIERS = [
     .photos-produit { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .mini { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--gris-clair); }
     .nuance { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid rgba(0,0,0,.1); }
-    .couleur { width: 48px; height: 38px; padding: 2px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
+    .couleur { width: 48px; height: 38px; padding: 2px; border: 1px solid #d9d3c8; border-radius: 8px; background: #fff; }
     .images-site { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--gris-clair); }
     .vignettes { display: flex; flex-wrap: wrap; gap: 10px; }
     .vignette { position: relative; border: 1px solid var(--gris-clair); border-radius: 8px; padding: 4px; cursor: pointer; background: #fff; }
-    .vignette img { display: block; width: 104px; height: 78px; object-fit: contain; border-radius: 4px; background: #f3f4f6; }
+    .vignette img { display: block; width: 104px; height: 78px; object-fit: contain; border-radius: 4px; background: #f0ece4; }
     .vignette input { position: absolute; top: 8px; left: 8px; z-index: 1; }
     .vignette.aucun { display: flex; align-items: center; gap: 6px; padding: 8px 12px; }
     .vignette.aucun input { position: static; }
     .assistant-site { border-left: 4px solid var(--vert); margin-bottom: 16px; }
     .fichiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin-bottom: 12px; }
     figure { margin: 0; border: 1px solid var(--gris-clair); border-radius: 10px; padding: 8px; text-align: center; }
-    figure img { width: 100%; height: 90px; object-fit: contain; background: repeating-conic-gradient(#f3f4f6 0% 25%, #fff 0% 50%) 50% / 16px 16px; border-radius: 6px; }
+    figure img { width: 100%; height: 90px; object-fit: contain; background: repeating-conic-gradient(#f0ece4 0% 25%, #fff 0% 50%) 50% / 16px 16px; border-radius: 6px; }
     figcaption { font-size: .8rem; color: var(--gris); margin: 6px 0; }
 
     .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--gris-clair); margin-top: 20px; padding-top: 16px; }
