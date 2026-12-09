@@ -86,6 +86,25 @@ export class AuthService {
     return this.rafraichissementEnCours;
   }
 
+  /** Change le mot de passe ; les autres sessions sont fermées par le serveur et celle-ci reçoit un nouveau jeton. */
+  changerMotDePasse(actuel: string, nouveau: string) {
+    return this.http.post<SessionUtilisateur>('/api/v1/auth/mot-de-passe', { actuel, nouveau })
+      .pipe(tap(s => this.session.set(s)));
+  }
+
+  /** Ferme les sessions de tous les appareils, celle-ci comprise. */
+  deconnexionPartout() {
+    this.http.post('/api/v1/auth/deconnexion-partout', {}).subscribe({ complete: () => {}, error: () => {} });
+    this.oublierContexte();
+    this.session.set(null);
+    this.router.navigateByUrl('/connexion');
+  }
+
+  /** Après une modification du profil, le bandeau reflète tout de suite le nouveau nom. */
+  majIdentite(nom: string, email: string) {
+    this.session.update(s => (s ? { ...s, nom, email } : s));
+  }
+
   deconnexion() {
     this.http.post('/api/v1/auth/deconnexion', {}).subscribe({ complete: () => {}, error: () => {} });
     this.oublierContexte();

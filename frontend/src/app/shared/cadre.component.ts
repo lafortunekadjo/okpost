@@ -27,8 +27,14 @@ import { LogoComponent } from './logo.component';
           </svg>
           @if (notifs.nonLues()) { <span class="badge">{{ notifs.nonLues() > 9 ? '9+' : notifs.nonLues() }}</span> }
         </a>
-        <span class="nom">{{ auth.session()?.nom }}</span>
-        <button class="deconnexion" (click)="auth.deconnexion()">Déconnexion</button>
+        @if (auth.estCollaborateur()) {
+          <button class="deconnexion" (click)="auth.deconnexion()">Déconnexion</button>
+        } @else {
+          <a routerLink="/profil" routerLinkActive="actif" class="profil" aria-label="Mon profil">
+            <span class="avatar" aria-hidden="true">{{ (auth.session()?.nom || '?').trim().charAt(0).toUpperCase() }}</span>
+            <span class="nom">{{ auth.session()?.nom }}</span>
+          </a>
+        }
       </div>
     </header>
     @if (auth.estCollaborateur()) {
@@ -73,7 +79,11 @@ import { LogoComponent } from './logo.component';
     .nav-haut a { color: var(--gris); font-weight: 500; font-size: .88rem; padding: 7px 14px; border-radius: 999px; }
     .nav-haut a:hover { color: var(--encre); text-decoration: none; background: #e3e9e6; }
     .nav-haut a.actif { color: var(--encre); background: #d9e1dd; }
-    .nom { display: none; color: var(--gris); font-size: .85rem; }
+    .profil { display: inline-flex; align-items: center; gap: 10px; color: var(--encre); padding: 3px 12px 3px 3px; border-radius: 999px; }
+    .profil:hover, .profil.actif { background: #d9e1dd; text-decoration: none; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--vert); color: var(--or); display: grid; place-items: center; font-family: var(--serif); font-weight: 700; font-size: .95rem; }
+    .nom { display: none; font-size: .85rem; font-weight: 500; }
+    @media (max-width: 767px) { .profil { padding: 0; } }
     .deconnexion { display: none; font: inherit; font-size: .82rem; color: var(--gris); background: none; border: 0; cursor: pointer; padding: 6px 4px; }
     .deconnexion:hover { color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
     .cloche { position: relative; display: none; color: var(--encre); width: 40px; height: 40px; place-items: center; border-radius: 50%; }
@@ -90,7 +100,8 @@ import { LogoComponent } from './logo.component';
     .point { position: absolute; top: 0; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--or); border: 2px solid #fff; box-sizing: content-box; }
 
     @media (min-width: 768px) {
-      .nav-haut, .nom, .deconnexion { display: flex; }
+      .nav-haut, .nom { display: flex; }
+      .deconnexion { display: inline; }
       .cloche { display: grid; }
       .nav-bas { display: none; }
     }

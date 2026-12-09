@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import {
-  Abonnement, Alerte, Notification, Asset, FicheProposee, Musique, ResultatDuplication, Calendrier, CalendrierResume, Client, ClientResume, Consommation, EtatIa,
+  Abonnement, Alerte, Notification, Profil, Asset, FicheProposee, Musique, ResultatDuplication, Calendrier, CalendrierResume, Client, ClientResume, Consommation, EtatIa,
   AdminCompte, AdminFormule, AdminJournal, AdminTotaux, ClientPartage, Collaborateur, ProgressionLot, LienCommande, ResultatCatalogue, ResultatCatalogueWeb, CompteSocial, ContactValidation, LienValidation, Membre, PartageCalendrier, Portail, Publication, Visuel,
   PropositionEvenement, TempsFortSuggere, EvenementCatalogue, EvaluationCalendrier, LigneSynthese, NotesPublication,
   BilanPage, Recommandations,
@@ -235,6 +235,8 @@ export class ApiService {
   }
   supprimerContactValidation(clientId: string, id: string) { return this.http.delete<void>(`${this.base}/clients/${clientId}/contacts-validation/${id}`); }
 
+  profil() { return this.http.get<Profil>(`${this.base}/profil`); }
+  modifierProfil(p: { nom: string; email: string; nomEspace?: string; motDePasseActuel?: string }) { return this.http.patch<Profil>(`${this.base}/profil`, p); }
   membres() { return this.http.get<Membre[]>(`${this.base}/membres`); }
   inviter(m: { nom: string; email: string; motDePasseProvisoire: string }) { return this.http.post<Membre>(`${this.base}/membres`, m); }
   retirerMembre(id: string) { return this.http.delete<void>(`${this.base}/membres/${id}`); }

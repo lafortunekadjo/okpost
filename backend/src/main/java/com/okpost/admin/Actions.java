@@ -11,6 +11,8 @@ public final class Actions {
     public static final String INSCRIPTION = "INSCRIPTION";
     public static final String CONNEXION = "CONNEXION";
     public static final String CONNEXION_ECHEC = "CONNEXION_ECHEC";
+    public static final String MOT_DE_PASSE_MODIFIE = "MOT_DE_PASSE_MODIFIE";
+    public static final String PROFIL_MODIFIE = "PROFIL_MODIFIE";
     public static final String MEMBRE_INVITE = "MEMBRE_INVITE";
     public static final String CLIENT_CREE = "CLIENT_CREE";
     public static final String ACCES_INVITE = "ACCES_INVITE";
@@ -37,6 +39,8 @@ public final class Actions {
         m.put(INSCRIPTION, "Création de compte");
         m.put(CONNEXION, "Connexion");
         m.put(CONNEXION_ECHEC, "Connexion refusée");
+        m.put(MOT_DE_PASSE_MODIFIE, "Mot de passe modifié");
+        m.put(PROFIL_MODIFIE, "Profil modifié");
         m.put(MEMBRE_INVITE, "Membre invité");
         m.put(CLIENT_CREE, "Client créé");
         m.put(ACCES_INVITE, "Collaborateur invité sur un client");

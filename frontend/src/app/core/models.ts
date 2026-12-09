@@ -213,6 +213,8 @@ export interface Portail {
 }
 
 export interface Membre { id: string; nom: string; email: string; role: Role; actif: boolean; }
+/** Profil de la personne connectée. */
+export interface Profil { id: string; nom: string; email: string; role: Role; espace: string; }
 
 export interface Abonnement {
   formule: string; debut: string; fin: string; statut: string; mode: string;

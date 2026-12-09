@@ -59,6 +59,22 @@ public class AuthController {
         return repondre(service.rafraichir(jeton), rep);
     }
 
+    public record ChangementMotDePasse(@NotBlank String actuel, @NotBlank @Size(min = 8, max = 100) String nouveau) {}
+
+    /** Changement de mot de passe : l'utilisateur est reconnu par son cookie de session ; toutes les autres sessions sont fermées. */
+    @PostMapping("/mot-de-passe")
+    public Reponse motDePasse(@Valid @RequestBody ChangementMotDePasse c,
+                              @CookieValue(name = COOKIE, required = false) String jeton, HttpServletResponse rep) {
+        return repondre(service.changerMotDePasse(jeton, c.actuel(), c.nouveau()), rep);
+    }
+
+    /** « Me déconnecter partout » : ferme les sessions de tous les appareils. */
+    @PostMapping("/deconnexion-partout")
+    public void deconnexionPartout(@CookieValue(name = COOKIE, required = false) String jeton, HttpServletResponse rep) {
+        service.deconnecterPartout(jeton);
+        rep.addHeader(HttpHeaders.SET_COOKIE, cookie("", Duration.ZERO).toString());
+    }
+
     @PostMapping("/deconnexion")
     public void deconnexion(@CookieValue(name = COOKIE, required = false) String jeton, HttpServletResponse rep) {
         service.deconnecter(jeton);

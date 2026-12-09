@@ -3,9 +3,11 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, messageErreur } from '../core/api.service';
 import { ConfirmationService } from '../core/confirmation.service';
-import { AdminCompte, AdminFormule, AdminJournal, AdminTotaux } from '../core/models';
+import { AdminCompte, AdminFormule, AdminJournal, AdminTotaux, EtatIa } from '../core/models';
+import { CatalogueEvenementsComponent } from './catalogue-evenements.component';
+import { BibliothequeMusiquesComponent } from '../shared/bibliotheque-musiques.component';
 
-type Onglet = 'comptes' | 'formules' | 'journal';
+type Onglet = 'comptes' | 'formules' | 'journal' | 'plateforme';
 type Filtre = '' | 'essais' | 'payants' | 'bientot' | 'expires' | 'limites';
 
 const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE: 'Grâce : paiement attendu', LECTURE_SEULE: 'Lecture seule' };
@@ -13,36 +15,69 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
 /** Espace du propriétaire de la plateforme : suivi des comptes et de leur abonnement, formules, consommation d'IA et journal « qui a fait quoi ». */
 @Component({
   selector: 'app-admin',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, CatalogueEvenementsComponent, BibliothequeMusiquesComponent],
   template: `
     <div class="page">
       <h1>Administration</h1>
-      <p class="aide">Vue d'ensemble de tous les comptes de la plateforme. Visible uniquement par le super-admin.</p>
+      <p class="sous-titre">Les comptes de la plateforme, leurs abonnements et leur activité.</p>
       @if (erreur()) { <div class="erreur" role="alert">{{ erreur() }}</div> }
       @if (message()) { <div class="succes" role="status">{{ message() }}</div> }
 
       @if (totaux(); as t) {
-        <div class="chiffres">
+        <div class="chiffres principaux">
           <div class="carte"><strong>{{ t.comptes }}</strong><span>comptes</span></div>
-          <div class="carte"><strong>{{ t.essais }}</strong><span>en essai</span></div>
           <div class="carte"><strong>{{ t.payants }}</strong><span>abonnés payants</span></div>
           <div class="carte"><strong>{{ fcfa(t.revenuMensuelXaf) }}</strong><span>revenu mensuel estimé</span></div>
-          <div class="carte" [class.alerte]="t.expirentBientot > 0"><strong>{{ t.expirentBientot }}</strong><span>expirent sous 7 jours</span></div>
-          <div class="carte" [class.alerte]="t.expires > 0"><strong>{{ t.expires }}</strong><span>expirés (grâce ou lecture seule)</span></div>
-          <div class="carte"><strong>{{ t.clients }}</strong><span>clients actifs</span></div>
-          <div class="carte"><strong>{{ t.publieesMois }}</strong><span>publiées ce mois</span></div>
-          <div class="carte"><strong>{{ t.appelsIaMois }}</strong><span>appels IA ce mois @if (t.echecsIaMois) { <em>({{ t.echecsIaMois }} en échec)</em> }</span></div>
-          <div class="carte"><strong>{{ t.imagesMois }}</strong><span>images IA ce mois</span></div>
-          <div class="carte" [class.alerte]="t.echecsPublication7j > 0"><strong>{{ t.echecsPublication7j }}</strong><span>échecs de publication (7 j)</span></div>
+          <div class="carte" [class.alerte]="t.expirentBientot + t.expires > 0"><strong>{{ t.expirentBientot + t.expires }}</strong><span>à relancer (expirent ou expirés)</span></div>
         </div>
-        <p class="aide">Le revenu estimé additionne le prix mensuel des abonnements payants actifs. Vos propres espaces ne sont pas comptés. Les paiements ne sont pas encore automatisés : les formules s'attribuent ici.</p>
+        <details class="plus-chiffres">
+          <summary>Tous les chiffres</summary>
+          <div class="chiffres">
+            <div class="carte"><strong>{{ t.essais }}</strong><span>en essai</span></div>
+            <div class="carte" [class.alerte]="t.expirentBientot > 0"><strong>{{ t.expirentBientot }}</strong><span>expirent sous 7 jours</span></div>
+            <div class="carte" [class.alerte]="t.expires > 0"><strong>{{ t.expires }}</strong><span>expirés (grâce ou lecture seule)</span></div>
+            <div class="carte"><strong>{{ t.clients }}</strong><span>clients actifs</span></div>
+            <div class="carte"><strong>{{ t.publieesMois }}</strong><span>publiées ce mois</span></div>
+            <div class="carte"><strong>{{ t.appelsIaMois }}</strong><span>appels IA ce mois @if (t.echecsIaMois) { <em>({{ t.echecsIaMois }} en échec)</em> }</span></div>
+            <div class="carte"><strong>{{ t.imagesMois }}</strong><span>images IA ce mois</span></div>
+            <div class="carte" [class.alerte]="t.echecsPublication7j > 0"><strong>{{ t.echecsPublication7j }}</strong><span>échecs de publication (7 j)</span></div>
+          </div>
+          <p class="aide">Le revenu estimé additionne le prix mensuel des abonnements payants actifs. Tes propres espaces ne sont pas comptés. Les paiements ne sont pas encore automatisés : les formules s'attribuent ici.</p>
+        </details>
       }
 
       <div class="onglets" role="tablist">
         <button type="button" role="tab" [class.actif]="onglet() === 'comptes'" [attr.aria-selected]="onglet() === 'comptes'" (click)="onglet.set('comptes')">Comptes</button>
         <button type="button" role="tab" [class.actif]="onglet() === 'formules'" [attr.aria-selected]="onglet() === 'formules'" (click)="onglet.set('formules')">Formules</button>
-        <button type="button" role="tab" [class.actif]="onglet() === 'journal'" [attr.aria-selected]="onglet() === 'journal'" (click)="ouvrirJournal(null)">Journal d'activité</button>
+        <button type="button" role="tab" [class.actif]="onglet() === 'journal'" [attr.aria-selected]="onglet() === 'journal'" (click)="ouvrirJournal(null)">Journal</button>
+        <button type="button" role="tab" [class.actif]="onglet() === 'plateforme'" [attr.aria-selected]="onglet() === 'plateforme'" (click)="ouvrirPlateforme()">Plateforme</button>
       </div>
+
+      @if (onglet() === 'plateforme') {
+        @if (ia(); as e) {
+          <section class="carte" aria-labelledby="t-ia">
+            <h2 id="t-ia">Intelligence artificielle</h2>
+            <p class="aide">Les clés se règlent sur le serveur ; ici, tu choisis le fournisseur utilisé par défaut.</p>
+            <ul class="etat">
+              @for (f of fournisseurs(e); track f) {
+                <li><span class="point" [class.ok]="e.configures[f]"></span>{{ nomIa(f) }}<span class="aide"> · {{ e.configures[f] ? 'clé configurée' : 'clé absente' }}</span></li>
+              }
+              @for (m of moteursImages(e); track m) {
+                <li><span class="point" [class.ok]="e.images[m]"></span>Images : {{ m === 'cloudflare' ? 'FLUX via Cloudflare (gratuit)' : m === 'gemini' ? 'Gemini Nano Banana (payant)' : m }}
+                  <span class="aide"> · {{ e.images[m] ? 'configuré' : 'non configuré' }}{{ m === e.imageParDefaut ? ', par défaut' : '' }}</span></li>
+              }
+            </ul>
+            <div class="champ">
+              <label for="ia-defaut">Fournisseur par défaut de la plateforme</label>
+              <select id="ia-defaut" [ngModel]="e.fournisseurParDefaut" (ngModelChange)="changerIa($event)">
+                @for (f of fournisseurs(e); track f) { <option [value]="f">{{ nomIa(f) }}</option> }
+              </select>
+            </div>
+          </section>
+        }
+        <app-catalogue-evenements />
+        <app-bibliotheque-musiques />
+      }
 
       @if (onglet() === 'comptes') {
         <div class="ligne filtres">
@@ -68,12 +103,12 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
             <tbody>
               @for (c of comptesFiltres(); track c.id) {
                 <tr [class.rouge]="c.statutAbonnement === 'GRACE' || c.statutAbonnement === 'LECTURE_SEULE'">
-                  <td>
+                  <td class="principal">
                     <strong>{{ c.nom }}</strong> @if (c.interne) { <span class="pastille">Votre espace</span> }<br />
                     <span class="aide">{{ c.emailAdmin }}</span><br />
                     <span class="aide">créé le {{ c.creeLe | date: 'd MMM y' }}</span>
                   </td>
-                  <td>
+                  <td data-label="Abonnement">
                     <strong>{{ c.nomFormule || c.formule || '—' }}</strong>
                     @if (c.statutAbonnement) { <span class="pastille statut-{{ c.statutAbonnement === 'ACTIF' || c.statutAbonnement === 'ESSAI' ? 'VALIDEE' : 'A_MODIFIER' }}">{{ statut(c.statutAbonnement) }}</span> }<br />
                     @if (c.finAbonnement) {
@@ -82,7 +117,7 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
                     }
                     @if (c.modeAbonnement && c.modeAbonnement !== 'ESSAI') { <br /><span class="aide">règlement : {{ mode(c.modeAbonnement) }}</span> }
                   </td>
-                  <td class="usage">
+                  <td class="usage" data-label="Usage">
                     @if (c.maxClients) {
                       <div class="ligne-usage"><span>Clients</span><div class="jauge"><div [class]="classeJauge(c.clients, c.maxClients)" [style.width.%]="pct(c.clients, c.maxClients)"></div></div><span>{{ c.clients }}/{{ c.maxClients }}</span></div>
                       <div class="ligne-usage"><span>Membres</span><div class="jauge"><div [class]="classeJauge(c.membres, c.maxMembres)" [style.width.%]="pct(c.membres, c.maxMembres)"></div></div><span>{{ c.membres }}/{{ c.maxMembres }}</span></div>
@@ -90,14 +125,14 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
                       <div class="ligne-usage"><span>Images IA</span><div class="jauge"><div [class]="classeJauge(c.imagesMois, c.maxImages)" [style.width.%]="pct(c.imagesMois, c.maxImages)"></div></div><span>{{ c.imagesMois }}/{{ c.maxImages }}</span></div>
                     } @else { <span class="aide">—</span> }
                   </td>
-                  <td class="nowrap">
+                  <td class="nowrap" data-label="Activité">
                     {{ c.publiees }} publiée(s) / {{ c.publications }}<br />
                     <span class="aide">{{ c.appelsIaMois }} appels IA ce mois</span><br />
                     <span class="aide">
                       @if (c.derniereConnexion) { connecté le {{ c.derniereConnexion | date: 'd MMM, HH:mm' }} } @else { jamais connecté }
                     </span>
                   </td>
-                  <td class="nowrap">
+                  <td class="nowrap actions">
                     <button type="button" class="bouton petit" (click)="ouvrirEdition(c)">Abonnement</button>
                     <button type="button" class="bouton secondaire petit" (click)="ouvrirJournal(c.id)">Activité</button>
                   </td>
@@ -177,12 +212,12 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
               <tbody>
                 @for (l of journal()?.lignes ?? []; track $index) {
                   <tr [class.rouge]="l.action === 'PUBLICATION_ECHEC' || l.action === 'CONNEXION_ECHEC'">
-                    <td class="nowrap">{{ l.date | date: 'd MMM, HH:mm:ss' }}</td>
-                    <td>{{ l.auteur }}</td>
-                    <td>{{ l.libelle }}</td>
-                    <td>{{ l.cible }}</td>
-                    <td class="detail">{{ l.detail }}</td>
-                    <td>{{ l.espace }}</td>
+                    <td class="nowrap principal">{{ l.date | date: 'd MMM, HH:mm:ss' }}</td>
+                    <td data-label="Qui">{{ l.auteur }}</td>
+                    <td data-label="Action">{{ l.libelle }}</td>
+                    <td data-label="Sur quoi">{{ l.cible }}</td>
+                    <td class="detail" data-label="Détail">{{ l.detail }}</td>
+                    <td data-label="Compte">{{ l.espace }}</td>
                   </tr>
                 } @empty {
                   <tr><td colspan="6" class="aide">{{ chargement() ? 'Chargement…' : 'Aucune activité pour ce filtre.' }}</td></tr>
@@ -207,9 +242,6 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
     .chiffres strong { font-size: 1.4rem; }
     .chiffres span { color: var(--gris); font-size: .8rem; }
     .chiffres .alerte { border-left: 4px solid var(--rouge, var(--rouge)); }
-    .onglets { display: flex; gap: 4px; margin: 16px 0 10px; }
-    .onglets button { border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font-weight: 600; color: var(--gris); cursor: pointer; }
-    .onglets button.actif { background: var(--vert-clair); color: var(--vert-fonce); }
     .defile { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: .85rem; }
     th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--gris-clair); vertical-align: top; }
@@ -234,6 +266,31 @@ const STATUTS: Record<string, string> = { ESSAI: 'Essai', ACTIF: 'Actif', GRACE:
     .formule { display: grid; gap: 8px; align-content: start; }
     .formule h3 { margin: 0; }
     .formule label { display: grid; gap: 4px; font-weight: 600; font-size: .8rem; }
+    .principaux { grid-template-columns: repeat(2, 1fr); margin-top: 20px; }
+    .principaux strong { font-family: var(--serif); font-size: 1.7rem; letter-spacing: -.02em; }
+    .plus-chiffres { margin: 4px 0 18px; }
+    .plus-chiffres summary { cursor: pointer; font-size: .85rem; font-weight: 500; color: var(--gris); padding: 6px 0; }
+    .etat { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; }
+    .point { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #c9d2ce; margin-right: 10px; }
+    .point.ok { background: #2f9e6f; }
+    @media (min-width: 720px) { .principaux { grid-template-columns: repeat(4, 1fr); } }
+    /* Téléphone : chaque ligne de tableau devient une carte, avec le nom de la colonne devant chaque valeur */
+    @media (max-width: 719px) {
+      .defile { overflow: visible; }
+      .carte.defile { padding: 0; background: none; border: 0; box-shadow: none; }
+      table, tbody, tr, td { display: block; width: 100%; }
+      thead { position: absolute; left: -9999px; }
+      tr { background: #fff; border: 1px solid var(--gris-clair); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+      tr.rouge { background: var(--rouge-clair); }
+      tr.edition { background: var(--vert-clair); }
+      td { border: 0; padding: 6px 0; white-space: normal; }
+      td[data-label]::before { content: attr(data-label); display: block; font-size: .72rem; color: var(--gris); margin-bottom: 2px; }
+      td.principal { font-weight: 600; padding-top: 0; }
+      td.actions { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--gris-clair); margin-top: 6px; }
+      td.actions .bouton { flex: 1; }
+      .usage { min-width: 0; }
+      .filtres select, .recherche { max-width: none; width: 100%; }
+    }
   `,
 })
 export class AdminComponent implements OnInit {
@@ -241,6 +298,7 @@ export class AdminComponent implements OnInit {
   private confirmation = inject(ConfirmationService);
 
   onglet = signal<Onglet>('comptes');
+  ia = signal<EtatIa | null>(null);
   comptes = signal<AdminCompte[]>([]);
   totaux = signal<AdminTotaux | null>(null);
   formules = signal<AdminFormule[]>([]);
@@ -289,6 +347,24 @@ export class AdminComponent implements OnInit {
       next: l => { this.formules.set(l); this.formulesEdit.set(l.map(f => ({ ...f }))); },
       error: e => this.erreur.set(messageErreur(e)),
     });
+  }
+
+  // ---------- plateforme
+
+  ouvrirPlateforme() {
+    this.onglet.set('plateforme');
+    if (!this.ia()) this.api.etatIa().subscribe({ next: e => this.ia.set(e), error: err => this.erreur.set(messageErreur(err)) });
+  }
+
+  nomIa(f: string) {
+    return ({ gemini: 'Gemini', claude: 'Claude', compatible: 'Compatible OpenAI (Groq…)' } as Partial<Record<string, string>>)[f] ?? f;
+  }
+
+  fournisseurs(e: EtatIa) { return Object.keys(e.configures); }
+  moteursImages(e: EtatIa) { return Object.keys(e.images ?? {}); }
+
+  changerIa(f: string) {
+    this.api.changerIa(f).subscribe({ next: e => this.ia.set(e), error: err => this.erreur.set(messageErreur(err)) });
   }
 
   // ---------- affichage

@@ -117,6 +117,58 @@ public class AuthService {
         return emettre(u);
     }
 
+    /**
+     * Change le mot de passe. L'utilisateur est reconnu par son cookie de session et prouve son identité avec le mot de passe actuel.
+     * Toutes les autres sessions sont fermées (un mot de passe change souvent parce qu'il a fuité) ; celle-ci en reçoit une neuve.
+     */
+    @Transactional(noRollbackFor = ApiException.class)
+    public Jetons changerMotDePasse(String jetonRafraichissement, String actuel, String nouveau) {
+        Utilisateur u = utilisateurDeSession(jetonRafraichissement);
+        verifierMotDePasseActuel(u, actuel);
+        if (encodeur.matches(nouveau, u.getMotDePasseHash())) {
+            throw ApiException.requeteInvalide("Le nouveau mot de passe doit être différent de l'ancien");
+        }
+        u.setMotDePasseHash(encodeur.encode(nouveau));
+        utilisateurs.save(u);
+        rafraichissements.supprimerPourUtilisateur(u.getId());
+        journal.enregistrer(u.getWorkspaceId(), u.getId(), null, com.okpost.admin.Actions.MOT_DE_PASSE_MODIFIE, u.getEmail(), null);
+        return emettre(u);
+    }
+
+    /** Ferme toutes les sessions de l'utilisateur, sur tous ses appareils. */
+    @Transactional
+    public void deconnecterPartout(String jetonRafraichissement) {
+        Utilisateur u = utilisateurDeSession(jetonRafraichissement);
+        rafraichissements.supprimerPourUtilisateur(u.getId());
+    }
+
+    /** Vérifie le mot de passe actuel avec le même blocage que la connexion, pour qu'une session volée ne serve pas à le deviner. */
+    private void verifierMotDePasseActuel(Utilisateur u, String actuel) {
+        Instant maintenant = Instant.now();
+        if (u.getBloqueJusqu() != null && u.getBloqueJusqu().isAfter(maintenant)) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "Trop de tentatives : réessaie dans quelques minutes");
+        }
+        if (!encodeur.matches(actuel, u.getMotDePasseHash())) {
+            u.setTentativesEchouees(u.getTentativesEchouees() + 1);
+            if (u.getTentativesEchouees() >= TENTATIVES_MAX) {
+                u.setBloqueJusqu(maintenant.plus(DUREE_BLOCAGE));
+                u.setTentativesEchouees(0);
+            }
+            utilisateurs.save(u);
+            throw ApiException.requeteInvalide("Le mot de passe actuel est incorrect");
+        }
+        u.setTentativesEchouees(0);
+    }
+
+    private Utilisateur utilisateurDeSession(String jetonRafraichissement) {
+        if (jetonRafraichissement == null) throw new ApiException(HttpStatus.UNAUTHORIZED, "Session expirée");
+        RefreshToken t = rafraichissements.findByJetonHash(JwtService.sha256(jetonRafraichissement))
+                .filter(x -> x.getExpireLe().isAfter(Instant.now()))
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Session expirée"));
+        return utilisateurs.findById(t.getUserId()).filter(Utilisateur::isActif)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Session expirée"));
+    }
+
     @Transactional
     public void deconnecter(String jetonRafraichissement) {
         if (jetonRafraichissement != null) {

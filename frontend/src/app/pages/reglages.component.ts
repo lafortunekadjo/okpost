@@ -1,83 +1,94 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService, messageErreur } from '../core/api.service';
 import { ConfirmationService } from '../core/confirmation.service';
 import { AuthService } from '../core/auth.service';
-import { Abonnement, Consommation, EtatIa, Membre } from '../core/models';
-import { CatalogueEvenementsComponent } from './catalogue-evenements.component';
-import { BibliothequeMusiquesComponent } from '../shared/bibliotheque-musiques.component';
+import { Abonnement, Consommation, Membre } from '../core/models';
 
 const FORMULES: Partial<Record<string, string>> = { ESSAI: 'Essai gratuit', SOLO: 'Solo', PRO: 'Pro', AGENCE: 'Agence' };
+const ROLES: Partial<Record<string, string>> = { SUPER_ADMIN: 'Propriétaire', ADMIN: 'Admin', CM: 'Community manager' };
 
+/** Réglages de l'espace : abonnement, équipe et consommation d'IA. Les réglages de la plateforme sont dans Administration. */
 @Component({
   selector: 'app-reglages',
-  imports: [FormsModule, DatePipe, DecimalPipe, CatalogueEvenementsComponent, BibliothequeMusiquesComponent],
+  imports: [FormsModule, DatePipe, DecimalPipe, RouterLink],
   template: `
     <div class="page page-etroite">
-      <div class="entete-page"><h1>Réglages</h1></div>
-      @if (erreur()) { <div class="erreur">{{ erreur() }}</div> }
+      <div class="entete-page">
+        <div>
+          <h1>Réglages</h1>
+          <p class="sous-titre">Ton abonnement et ton équipe.</p>
+        </div>
+      </div>
+      @if (erreur()) { <div class="erreur" role="alert">{{ erreur() }}</div> }
+
+      <a class="carte lien-profil" routerLink="/profil">
+        <span class="avatar" aria-hidden="true">{{ (auth.session()?.nom || '?').trim().charAt(0).toUpperCase() }}</span>
+        <span class="espace"><strong>{{ auth.session()?.nom }}</strong><br /><span class="aide">{{ auth.session()?.email }}</span></span>
+        <span class="aide">Mon profil et mot de passe</span>
+        <span class="fleche" aria-hidden="true">›</span>
+      </a>
 
       @if (abonnement(); as a) {
-        <div class="carte">
-          <h2>Abonnement</h2>
-          <p><strong>{{ formules[a.formule] ?? a.formule }}</strong>
-            @if (a.prixMensuelXaf) { · {{ a.prixMensuelXaf | number: '1.0-0' }} FCFA par mois }
-            · jusqu'au {{ a.fin | date: 'd MMMM y' }}</p>
-          <p class="aide">{{ a.maxClients }} client(s), {{ a.maxMembres }} membre(s), {{ a.calendriersParMois }} calendrier(s) IA et {{ a.imagesParMois }} images IA par mois.</p>
+        <section class="carte" aria-labelledby="t-abo">
+          <div class="ligne tete-section">
+            <h2 id="t-abo">Abonnement</h2>
+            <span class="pastille statut-{{ a.statut === 'ACTIF' || a.statut === 'ESSAI' ? 'VALIDEE' : 'A_MODIFIER' }}">{{ statut(a.statut) }}</span>
+          </div>
+          <p class="formule"><strong>{{ formules[a.formule] ?? a.formule }}</strong>
+            @if (a.prixMensuelXaf) { <span class="aide"> · {{ a.prixMensuelXaf | number: '1.0-0' }} FCFA par mois</span> }</p>
+          <p class="aide">Valable jusqu'au {{ a.fin | date: 'd MMMM y' }}.</p>
+          <dl class="limites">
+            <div><dt>Clients</dt><dd>{{ a.maxClients }}</dd></div>
+            <div><dt>Membres</dt><dd>{{ a.maxMembres }}</dd></div>
+            <div><dt>Calendriers IA / mois</dt><dd>{{ a.calendriersParMois }}</dd></div>
+            <div><dt>Images IA / mois</dt><dd>{{ a.imagesParMois }}</dd></div>
+          </dl>
           <p class="aide">Pour changer de formule ou renouveler : paiement Mobile Money, carte ou espèces auprès d'OkPost.</p>
-        </div>
+        </section>
       }
 
-      <div class="carte">
-        <h2>Membres</h2>
+      <section class="carte" aria-labelledby="t-equipe">
+        <h2 id="t-equipe">Équipe</h2>
         @for (m of membres(); track m.id) {
-          <div class="ligne membre">
-            <div class="espace"><strong>{{ m.nom }}</strong> <span class="aide" style="margin-left:8px">{{ m.email }}</span></div>
-            <span class="pastille">{{ m.role === 'CM' ? 'Community manager' : 'Admin' }}</span>
+          <div class="membre">
+            <span class="avatar petit" aria-hidden="true">{{ m.nom.charAt(0).toUpperCase() }}</span>
+            <div class="espace">
+              <strong>{{ m.nom }}</strong>@if (m.id === auth.session()?.userId) { <span class="aide"> (toi)</span> }<br />
+              <span class="aide">{{ m.email }}</span>
+            </div>
+            <span class="pastille">{{ roles[m.role] ?? m.role }}</span>
             @if (!m.actif) { <span class="pastille">Retiré</span> }
             @else if (auth.estAdmin() && m.id !== auth.session()?.userId) {
-              <button class="bouton danger petit" (click)="retirer(m)">Retirer</button>
+              <button type="button" class="bouton danger petit" (click)="retirer(m)">Retirer</button>
             }
           </div>
         }
         @if (auth.estAdmin()) {
-          <h3 style="margin-top:16px">Ajouter un community manager</h3>
-          <form (ngSubmit)="inviter()">
-            <div class="ligne-champs">
-              <div class="champ"><label>Nom</label><input type="text" name="nom" [(ngModel)]="nouveau.nom" required /></div>
-              <div class="champ"><label>E-mail</label><input type="email" name="email" [(ngModel)]="nouveau.email" required /></div>
-            </div>
-            <div class="champ"><label>Mot de passe provisoire <span class="aide">à lui transmettre ; 8 caractères minimum</span></label>
-              <input type="text" name="mdp" [(ngModel)]="nouveau.motDePasseProvisoire" required minlength="8" /></div>
-            <button class="bouton">Ajouter</button>
-          </form>
+          <details class="ajout">
+            <summary>Ajouter un community manager</summary>
+            <form (ngSubmit)="inviter()">
+              <div class="ligne-champs">
+                <div class="champ"><label for="m-nom">Nom</label><input id="m-nom" type="text" name="nom" [(ngModel)]="nouveau.nom" required /></div>
+                <div class="champ"><label for="m-email">E-mail</label><input id="m-email" type="email" name="email" [(ngModel)]="nouveau.email" required /></div>
+              </div>
+              <div class="champ"><label for="m-mdp">Mot de passe provisoire</label>
+                <input id="m-mdp" type="text" name="mdp" [(ngModel)]="nouveau.motDePasseProvisoire" required minlength="8" />
+                <span class="aide">À lui transmettre, 8 caractères minimum. Il pourra le changer dans son profil.</span></div>
+              <button class="bouton">Ajouter à l'équipe</button>
+            </form>
+          </details>
         }
-      </div>
+      </section>
 
-      @if (ia(); as e) {
-        <div class="carte">
-          <h2>Intelligence artificielle</h2>
-          <p>Fournisseur utilisé : <strong>{{ nomIa(e.fournisseurEspace) }}</strong></p>
-          @for (f of fournisseurs(e); track f) {
-            <p class="aide">{{ nomIa(f) }} :
-              {{ e.configures[f] ? 'clé configurée' : 'clé absente sur le serveur' }}</p>
-          }
-          <h3 style="margin-top:16px">Images</h3>
-          @for (m of moteursImages(e); track m) {
-            <p class="aide">{{ m === 'cloudflare' ? 'FLUX via Cloudflare (gratuit)' : m === 'gemini' ? 'Gemini Nano Banana (payant)' : m }} :
-              {{ e.images[m] ? 'configuré' : 'non configuré' }}{{ m === e.imageParDefaut ? ' — moteur par défaut' : '' }}</p>
-          }
-          @if (auth.estSuperAdmin()) {
-            <div class="ligne" style="margin-top:8px">
-              <label style="margin:0">Fournisseur par défaut de la plateforme</label>
-              <select [ngModel]="e.fournisseurParDefaut" (ngModelChange)="changerIa($event)" style="width:auto">
-                @for (f of fournisseurs(e); track f) { <option [value]="f">{{ nomIa(f) }}</option> }
-              </select>
-            </div>
-          }
-          @if (consommation().length) {
-            <h3 style="margin-top:16px">Consommation du mois</h3>
+      @if (consommation().length) {
+        <section class="carte" aria-labelledby="t-ia">
+          <h2 id="t-ia">Intelligence artificielle ce mois-ci</h2>
+          <p class="resume-ia"><strong>{{ totalAppels() | number }}</strong> appel(s)
+            @if (totalEchecs()) { <span class="aide"> · {{ totalEchecs() }} en échec</span> }</p>
+          <div class="defile">
             <table>
               <thead><tr><th>Modèle</th><th>Appels</th><th>Échecs</th><th>Jetons envoyés</th><th>Jetons reçus</th></tr></thead>
               <tbody>
@@ -87,19 +98,35 @@ const FORMULES: Partial<Record<string, string>> = { ESSAI: 'Essai gratuit', SOLO
                 }
               </tbody>
             </table>
-          }
-        </div>
+          </div>
+        </section>
       }
-      @if (auth.estSuperAdmin()) { <app-catalogue-evenements /> }
-      @if (auth.estSuperAdmin()) { <app-bibliotheque-musiques /> }
     </div>
   `,
   styles: `
-    .membre { padding: 10px 0; border-top: 1px solid var(--gris-clair); }
-    .membre:first-of-type { border-top: none; }
-    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--gris-clair); }
-    th { color: var(--gris); font-weight: 600; }
+    .carte { margin-bottom: 16px; }
+    .carte + .carte { margin-top: 0; }
+    .lien-profil { display: flex; align-items: center; gap: 14px; color: inherit; flex-wrap: wrap; }
+    .lien-profil:hover { text-decoration: none; border-color: #b9c5c0; }
+    .fleche { font-size: 1.6rem; color: var(--gris); line-height: 1; }
+    .avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--vert); color: var(--or); display: grid; place-items: center; font-family: var(--serif); font-weight: 700; }
+    .avatar.petit { width: 36px; height: 36px; font-size: .9rem; background: var(--vert-clair); color: var(--vert); }
+    .tete-section { justify-content: space-between; margin-bottom: 4px; }
+    .tete-section h2 { margin: 0; }
+    .formule { font-family: var(--serif); font-size: 1.5rem; margin: 6px 0 2px; }
+    .limites { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--gris-clair); border: 1px solid var(--gris-clair); border-radius: 12px; overflow: hidden; margin: 14px 0; }
+    .limites div { background: #fff; padding: 12px 14px; }
+    .limites dt { color: var(--gris); font-size: .78rem; }
+    .limites dd { margin: 2px 0 0; font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+    .membre { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--gris-clair); flex-wrap: wrap; }
+    .membre:first-of-type { border-top: 0; }
+    .membre .espace { min-width: 140px; overflow-wrap: anywhere; }
+    .ajout { margin-top: 12px; border-top: 1px solid var(--gris-clair); padding-top: 14px; }
+    .ajout summary { cursor: pointer; font-weight: 600; margin-bottom: 14px; }
+    .resume-ia { font-family: var(--serif); font-size: 1.5rem; margin: 0 0 10px; }
+    .defile { overflow-x: auto; }
+    table { font-size: .85rem; }
+    @media (min-width: 640px) { .limites { grid-template-columns: repeat(4, 1fr); } }
   `,
 })
 export class ReglagesComponent {
@@ -109,31 +136,24 @@ export class ReglagesComponent {
 
   membres = signal<Membre[]>([]);
   abonnement = signal<Abonnement | null>(null);
-  ia = signal<EtatIa | null>(null);
   consommation = signal<Consommation[]>([]);
   erreur = signal('');
   nouveau = { nom: '', email: '', motDePasseProvisoire: '' };
   formules = FORMULES;
+  roles = ROLES;
+  totalAppels = computed(() => this.consommation().reduce((n, c) => n + c.appels, 0));
+  totalEchecs = computed(() => this.consommation().reduce((n, c) => n + c.echecs, 0));
 
   constructor() {
     this.api.membres().subscribe({ next: m => this.membres.set(m), error: e => this.erreur.set(messageErreur(e)) });
     this.api.abonnement().subscribe({ next: a => this.abonnement.set(a), error: () => {} });
-    this.api.etatIa().subscribe({ next: e => this.ia.set(e), error: () => {} });
     if (this.auth.estAdmin()) {
       this.api.consommation().subscribe({ next: c => this.consommation.set(c), error: () => {} });
     }
   }
 
-  nomIa(f: string) {
-    return ({ gemini: 'Gemini', claude: 'Claude', compatible: 'Compatible OpenAI (Groq…)' } as Partial<Record<string, string>>)[f] ?? f;
-  }
-
-  moteursImages(e: EtatIa) {
-    return Object.keys(e.images ?? {});
-  }
-
-  fournisseurs(e: EtatIa) {
-    return Object.keys(e.configures);
+  statut(s: string) {
+    return ({ ESSAI: 'Essai', ACTIF: 'Actif', GRACE: 'Paiement attendu', LECTURE_SEULE: 'Lecture seule' } as Record<string, string>)[s] ?? s;
   }
 
   inviter() {
@@ -150,9 +170,5 @@ export class ReglagesComponent {
       next: () => this.membres.update(l => l.map(x => (x.id === m.id ? { ...x, actif: false } : x))),
       error: e => this.erreur.set(messageErreur(e)),
     });
-  }
-
-  changerIa(f: string) {
-    this.api.changerIa(f).subscribe({ next: e => this.ia.set(e), error: e => this.erreur.set(messageErreur(e)) });
   }
 }
