@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
-import { connecteGuard, inviteGuard, proprietaireGuard, superAdminGuard } from './core/guards';
+import { connecteGuard, inviteGuard, proprietaireGuard, superAdminGuard, visiteurMatch } from './core/guards';
 import { CadreComponent } from './shared/cadre.component';
 
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', canMatch: [visiteurMatch], loadComponent: () => import('./pages/accueil.component').then(m => m.AccueilComponent) },
   { path: 'connexion', canActivate: [inviteGuard], loadComponent: () => import('./pages/connexion.component').then(m => m.ConnexionComponent) },
   { path: 'inscription', canActivate: [inviteGuard], loadComponent: () => import('./pages/inscription.component').then(m => m.InscriptionComponent) },
   // Pages publiques exigées par Meta pour la revue de l'application

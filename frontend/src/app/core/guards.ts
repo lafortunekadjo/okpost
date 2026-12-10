@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, CanMatchFn, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from './auth.service';
 
@@ -29,4 +29,11 @@ export const proprietaireGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   return auth.estCollaborateur() ? router.parseUrl('/') : true;
+};
+
+/** Page d'accueil publique : réservée aux visiteurs, un utilisateur connecté tombe sur le tableau de bord de la route suivante. */
+export const visiteurMatch: CanMatchFn = () => {
+  const auth = inject(AuthService);
+  if (auth.connecte()) return false;
+  return auth.rafraichir().pipe(map(ok => !ok));
 };
