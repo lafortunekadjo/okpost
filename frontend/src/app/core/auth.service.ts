@@ -100,6 +100,13 @@ export class AuthService {
     this.router.navigateByUrl('/connexion');
   }
 
+  /** Après la suppression du compte côté serveur : plus rien à fermer, on repart sur l'accueil public. */
+  sessionSupprimee() {
+    this.oublierContexte();
+    this.session.set(null);
+    this.router.navigateByUrl('/');
+  }
+
   /** Après une modification du profil, le bandeau reflète tout de suite le nouveau nom. */
   majIdentite(nom: string, email: string) {
     this.session.update(s => (s ? { ...s, nom, email } : s));

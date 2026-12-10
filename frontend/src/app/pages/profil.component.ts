@@ -68,6 +68,26 @@ const ROLES: Record<string, string> = {
         </div>
       </div>
 
+      <form class="carte zone-danger" (ngSubmit)="supprimerCompte()">
+        <h2>Supprimer mon compte</h2>
+        @if (messageSuppr()) { <div class="erreur" role="status">{{ messageSuppr() }}</div> }
+        <p class="aide">
+          @if (auth.estSuperAdmin()) {
+            Le compte propriétaire de la plateforme ne peut pas être supprimé depuis cet écran.
+          } @else if (auth.estAdmin()) {
+            Toutes les données de ton espace seront effacées définitivement : clients, calendriers, publications, images, comptes sociaux reliés,
+            membres de l'équipe et abonnement. Cette action est irréversible.
+          } @else {
+            Ton compte sera supprimé définitivement. Les clients que tu suivais restent dans l'espace, sans responsable.
+          }
+        </p>
+        @if (!auth.estSuperAdmin()) {
+          <div class="champ"><label for="mdp-suppr">Ton mot de passe</label>
+            <input id="mdp-suppr" type="password" name="mdpSuppr" [(ngModel)]="mdpSuppression" autocomplete="current-password" /></div>
+          <button class="bouton danger" [disabled]="occupe() === 'suppr' || !mdpSuppression">{{ occupe() === 'suppr' ? 'Suppression…' : 'Supprimer définitivement mon compte' }}</button>
+        }
+      </form>
+
       <p class="aide liens"><a routerLink="/reglages">Équipe, abonnement et réglages</a></p>
     </div>
   `,
@@ -76,6 +96,7 @@ const ROLES: Record<string, string> = {
     .identite h1 { margin: 0; }
     .avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--vert); color: var(--or); display: grid; place-items: center; font-family: var(--serif); font-size: 1.7rem; font-weight: 700; }
     .liens { text-align: center; margin-top: 24px; }
+    .zone-danger { border-color: #e7c3bf; }
   `,
 })
 export class ProfilComponent {
@@ -85,7 +106,9 @@ export class ProfilComponent {
 
   profil = signal<Profil | null>(null);
   chargement = signal(true);
-  occupe = signal<'profil' | 'mdp' | null>(null);
+  occupe = signal<'profil' | 'mdp' | 'suppr' | null>(null);
+  messageSuppr = signal('');
+  mdpSuppression = '';
   messageProfil = signal<{ texte: string; ok: boolean } | null>(null);
   messageMdp = signal<{ texte: string; ok: boolean } | null>(null);
 
@@ -152,6 +175,24 @@ export class ProfilComponent {
         this.messageMdp.set({ texte: 'Mot de passe changé. Tes autres appareils ont été déconnectés.', ok: true });
       },
       error: e => { this.occupe.set(null); this.messageMdp.set({ texte: messageErreur(e), ok: false }); },
+    });
+  }
+
+  async supprimerCompte() {
+    const admin = this.auth.estAdmin();
+    if (!await this.confirmation.demander({
+      titre: 'Supprimer définitivement ton compte ?',
+      message: admin
+        ? 'Tout ton espace sera effacé : clients, calendriers, publications, images, comptes sociaux et équipe. Impossible de revenir en arrière.'
+        : 'Ton compte sera effacé. Impossible de revenir en arrière.',
+      confirmer: 'Supprimer mon compte',
+      danger: true,
+    })) return;
+    this.occupe.set('suppr');
+    this.messageSuppr.set('');
+    this.api.supprimerMonCompte(this.mdpSuppression).subscribe({
+      next: () => this.auth.sessionSupprimee(),
+      error: e => { this.occupe.set(null); this.messageSuppr.set(messageErreur(e)); },
     });
   }
 

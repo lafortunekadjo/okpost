@@ -7,14 +7,19 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Duration;
 import java.util.UUID;
 
 /** Profil de la personne connectée : son nom, son e-mail et, pour l'administrateur, le nom de l'espace. Le mot de passe est dans /auth. */
@@ -31,12 +36,15 @@ public class ProfilController {
     private final WorkspaceRepository espaces;
     private final PasswordEncoder encodeur;
     private final JournalService journal;
+    private final SuppressionCompteService suppression;
 
-    public ProfilController(UtilisateurRepository utilisateurs, WorkspaceRepository espaces, PasswordEncoder encodeur, JournalService journal) {
+    public ProfilController(UtilisateurRepository utilisateurs, WorkspaceRepository espaces, PasswordEncoder encodeur, JournalService journal,
+                           SuppressionCompteService suppression) {
         this.utilisateurs = utilisateurs;
         this.espaces = espaces;
         this.encodeur = encodeur;
         this.journal = journal;
+        this.suppression = suppression;
     }
 
     @GetMapping
@@ -74,6 +82,15 @@ public class ProfilController {
         }
         journal.enregistrer(s, Actions.PROFIL_MODIFIE, u.getEmail(), null);
         return vue(u);
+    }
+
+    public record DemandeSuppression(@NotBlank String motDePasse) {}
+
+    /** Suppression définitive du compte (de tout l'espace pour l'administrateur) ; le mot de passe est redemandé. */
+    @PostMapping("/suppression")
+    public void supprimer(@Valid @RequestBody DemandeSuppression d, HttpServletResponse rep) {
+        suppression.supprimer(Session.courante(), d.motDePasse());
+        rep.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(AuthController.COOKIE, "").httpOnly(true).path("/api/v1/auth").maxAge(Duration.ZERO).build().toString());
     }
 
     private Utilisateur charger(Session s) {

@@ -10,5 +10,5 @@ export const INFOS_LEGALES = {
   /** Pays dont la loi s'applique aux conditions d'utilisation. */
   pays: 'Cameroun',
   /** Dernière mise à jour des textes. */
-  misAJour: '10 novembre 2026',
+  misAJour: '10 décembre 2026',
 };

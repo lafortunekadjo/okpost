@@ -237,6 +237,7 @@ export class ApiService {
 
   profil() { return this.http.get<Profil>(`${this.base}/profil`); }
   modifierProfil(p: { nom: string; email: string; nomEspace?: string; motDePasseActuel?: string }) { return this.http.patch<Profil>(`${this.base}/profil`, p); }
+  supprimerMonCompte(motDePasse: string) { return this.http.post<void>(`${this.base}/profil/suppression`, { motDePasse }); }
   membres() { return this.http.get<Membre[]>(`${this.base}/membres`); }
   inviter(m: { nom: string; email: string; motDePasseProvisoire: string }) { return this.http.post<Membre>(`${this.base}/membres`, m); }
   retirerMembre(id: string) { return this.http.delete<void>(`${this.base}/membres/${id}`); }

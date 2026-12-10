@@ -126,7 +126,11 @@ import { INFOS_LEGALES } from '../shared/infos-legales';
           <p>Sur Facebook : Paramètres et confidentialité &gt; Paramètres &gt; Applications et sites web (ou « Intégrations professionnelles »),
             sélectionnez OkPost puis « Supprimer ». L'autorisation est révoquée côté Facebook.</p>
 
-          <h2>3. Supprimer vos données OkPost</h2>
+          <h2>3. Supprimer votre compte et vos données OkPost</h2>
+          <p><strong>Depuis l'application (immédiat)</strong> : connectez-vous, ouvrez votre profil puis « Supprimer mon compte » et confirmez avec votre mot de passe.
+            Pour un administrateur, tout l'espace est effacé définitivement (clients, calendriers, publications, images, jetons, équipe, abonnement) ;
+            pour un membre de l'équipe, seul son compte l'est. Les sauvegardes techniques sont purgées dans les 14 jours qui suivent.</p>
+          <p><strong>Par e-mail</strong>, si vous ne pouvez pas vous connecter :</p>
           <p>Envoyez un e-mail à <strong>{{ i.email }}</strong> avec pour objet « Suppression de mes données OkPost », depuis l'adresse de votre compte.
             Indiquez si la demande concerne tout le compte ou un client en particulier. Nous supprimons les données concernées (fiches, contenus, images,
             jetons) dans un délai de 30 jours et vous confirmons par e-mail. Les sauvegardes techniques sont purgées dans les 14 jours qui suivent.</p>
